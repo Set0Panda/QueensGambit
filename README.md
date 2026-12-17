@@ -1,0 +1,45 @@
+# Queen's Gambit Trainer
+
+A free, offline-capable web app for mastering the Queen's Gambit (1.d4 d5 2.c4), from either side.
+
+## What's in it
+
+- **Explore the lines.** Every position the masters reach after 1.d4 d5 2.c4, to twelve moves deep. For each one you see what was played and how often, how it scored (White win / draw / Black win), and Stockfish's evaluation of the position and of each reply. Arrow keys step back and forward; *Show best move* draws Stockfish's choice.
+- **Drill your repertoire.** Pick White or Black (top right) and a line (the whole gambit, or the Slav, Declined, Accepted and so on). You play your side from memory; the trainer answers the way masters do, choosing replies by how often they're played and leaning towards lines you need to practise.
+  - A move counts as right if masters play it often (8% or more of games, or it is the most played move) and Stockfish doesn't rate it more than half a pawn worse than the best book move.
+  - Spaced repetition: each of your positions is a card. A miss brings it back in the next lines; a right answer pushes it out to 1, 3, 7, 16 and then 35 days. *Learned* counts the positions answered right at least twice running.
+  - *Hint* shows which piece to move; *Show the move* shows the masters' moves (both count as a miss).
+- **Master games.** About 200 complete games from the masters database: the strongest game in each line, the oldest games in the database, and the highest-rated games overall. Each has Stockfish's evaluation after every move, an evaluation graph, and mistake/blunder notes. *Guess the moves* lets you play one side and compare with the master.
+- **Play Stockfish.** A full game against Stockfish 19 (running in your browser), starting after 1.d4 d5 2.c4, from the initial position, or from any position in Explore (*Play from here*). Strength runs from beginner (skill level 0) through 1,350–3,000 Elo to full strength. While the game is in the masters book, Stockfish sometimes plays a popular master move so openings vary, and each move is labelled as book or not. *Take back*, *Resign* and an optional evaluation bar. When the game ends, every one of your moves is analysed and inaccuracies (0.5+ pawns lost), mistakes (1+) and blunders (3+) are listed with the better move.
+- **Plans and traps.** Short lessons on the ideas behind the moves, each with a line to step through: why 2.c4, the Declined, the minority attack in the Carlsbad structure, the isolated queen's pawn, the Slav bishop, the Accepted with ...c5, and three traps (the ...b5 trap in the Accepted, the Elephant Trap, the Lasker Trap in the Albin).
+
+Progress is saved in the browser (`localStorage`, key `qg1`). After one online visit the app works offline (`sw.js`).
+
+## Data
+
+Everything comes from [Lichess](https://lichess.org), free and without an account:
+
+- **Opening tree:** the [Lichess masters database](https://lichess.org/analysis#explorer) (over-the-board games between players rated 2200+). A move is kept when it has at least 25 master games and 3% of the position's games, up to 24 plies (12 moves each).
+- **Stockfish:** the Lichess cloud evaluation of each position (deep shared analysis, often depth 50+). Positions nobody has analysed deeply show no evaluation.
+- **Games:** exported from Lichess with its Stockfish evaluation after every move.
+
+The masters database starts in the 1950s, so the classic pre-war Queen's Gambit games (Capablanca, Alekhine, Lasker) aren't in it.
+
+To rebuild (takes about an hour because of Lichess's rate limits; responses are cached in `tools/.cache`):
+
+```
+py -3 tools/build.py [max_positions=1200] [max_games=200]
+```
+
+## Files
+
+- `index.html`: the app.
+- `js/chess.js`: chess rules (legal moves, SAN), a port of `tools/chess.py`.
+- `tools/chess.py`, `tools/build.py`: rules and data builder.
+- `data/tree.json`, `data/games.json`: the built data.
+- `engine/`: [Stockfish.js 19](https://github.com/nmrugg/stockfish.js) lite single-threaded build (GPL-3.0), unmodified release files v19.0.2.
+- `tests.html`: perft checks for the rules, and checks that every tree move and every game replays legally. Serve the folder over http and open it.
+
+## Licence
+
+GPL-3.0 (see `LICENSE`), because the app includes Stockfish, which is GPL-3.0. Stockfish: https://github.com/official-stockfish/Stockfish, browser build: https://github.com/nmrugg/stockfish.js.

@@ -1,0 +1,22 @@
+<!DOCTYPE html><meta charset="utf-8"><title>QG Trainer tests</title>
+<style>body{font:14px system-ui;background:#16241a;color:#eef3ea;padding:16px}.f{color:#ff6b4a}.p{color:#7ad38f}</style>
+<h1>Rule and data tests</h1><pre id="out">Running…</pre>
+<script src="js/chess.js"></script>
+<script>
+const out=[],check=(n,ok,x='')=>out.push((ok?'PASS':'FAIL')+'\t'+n+(x!==''?'\t'+x:''));
+const {Pos,perft,uci}=Chess;
+check('perft start depth 3 = 8,902',perft(new Pos(),3)===8902,perft(new Pos(),3));
+const kiwi=new Pos('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1');check('perft Kiwipete depth 2 = 2,039',perft(kiwi,2)===2039,perft(kiwi,2));
+const p3=new Pos('8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1');check('perft position 3 depth 3 = 2,812',perft(p3,3)===2812,perft(p3,3));
+const p4=new Pos('r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1');check('perft position 4 depth 2 = 264',perft(p4,2)===264,perft(p4,2));
+let p=new Pos();for(const u of['d2d4','d7d5','c2c4'])p=p.playUci(u);check("SAN of 2...dxc4",p.san(p.uciMove('d5c4'))==='dxc4');
+(async()=>{
+  const T=await fetch('data/tree.json').then(r=>r.json()),G=await fetch('data/games.json').then(r=>r.json());
+  let bad=0,n=0;for(const [k,v] of Object.entries(T)){n++;const q=new Pos(v.fen);if(q.key()!==k)bad++;for(const m of v.moves){const mv=q.uciMove(m.u);if(!mv||q.push(mv).key()!==m.to||q.san(mv)!==m.s)bad++}}
+  check(`every tree move is legal and matches its SAN and target (${n} positions)`,bad===0,bad+' bad');
+  let gb=0;for(const g of G){let q=new Pos();try{for(const u of g.m.split(' '))q=q.playUci(u)}catch(e){gb++}}
+  check(`every master game replays legally (${G.length} games)`,gb===0,gb+' bad');
+  const evs=Object.values(T).filter(v=>v.ev).length;check('Stockfish evaluations present for most positions',evs/n>.6,evs+'/'+n);
+  document.getElementById('out').innerHTML=out.map(l=>`<span class="${l.startsWith('PASS')?'p':'f'}">${l}</span>`).join('\n')+'\n\n'+(out.every(l=>l.startsWith('PASS'))?'All checks passed':'Some checks FAILED');
+})();
+</script>
