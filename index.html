@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-17.3">
+<meta name="build" content="2026-12-18.1">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -340,7 +340,11 @@ function xRender(){
   $('#xCrumbs').innerHTML=s||'Start position';
   $('#xCrumbs').querySelectorAll('button').forEach(b=>b.onclick=()=>xGo(X.path.slice(0,+b.dataset.i)));
   const ev=n&&n.ev;$('#xEv').textContent=evStr(ev);setBar($('#xEvbar'),evCp(ev),xb.flipped);
-  $('#xEvTxt').textContent=ev?`Stockfish depth ${ev.depth} · best ${moveSan(k,ev.best)}`:n?'No cloud evaluation stored for this position':'';
+  $('#xEvTxt').textContent=ev?`Stockfish depth ${ev.depth} · best ${moveSan(k,ev.best)}`:'Stockfish is thinking…';
+  if(!ev&&p.legal().length){const want=X.path.join(' ');ENG.search(p.fen(),{depth:18}).then(r=>{ // no stored evaluation: work it out on this device
+    if(X.path.join(' ')!==want||!r.best)return;const e={cp:r.cp,mate:r.mate,best:r.best,depth:18};
+    $('#xEv').textContent=evStr(e);setBar($('#xEvbar'),evCp(e),xb.flipped);$('#xEvTxt').textContent=`Stockfish depth 18 on this device · best ${p.san(p.uciMove(r.best))}`;
+    if(X.best)xb.arrows([[r.best,'g']])})}
   const tot=n?n.w+n.d+n.b:0;$('#xGames').textContent=n?(tot?fmtN(tot)+' master games':''):'Not in the masters book';$('#xWdb').innerHTML=tot?wdb(n.w,n.d,n.b):'';$('#xWdb').hidden=!tot;
   const rows=(n?n.moves:[]).filter(m=>m.n>0||tot===0);
   const bestU=ev&&ev.best;
