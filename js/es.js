@@ -24,7 +24,7 @@ const ES={
 "Drill a line":"Practicar línea",
 "Master games":"Partidas maestras",
 "Plans & traps":"Planes y trampas",
-"Lichess masters database and Stockfish 19 · progress saved on this device":"Base de datos de maestros de Lichess y Stockfish 19 · el progreso se guarda en este dispositivo",
+"Lichess masters database and sounds, Stockfish 19 · progress saved on this device":"Base de datos y sonidos de Lichess, Stockfish 19 · el progreso se guarda en este dispositivo",
 "Offline · everything still works":"Sin conexión · todo sigue funcionando",
 "Ready to play offline":"Listo para jugar sin conexión",
 "★ {0}/{1} learned":"★ {0}/{1} aprendidas",

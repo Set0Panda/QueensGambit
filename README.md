@@ -63,6 +63,7 @@ py -3 tools/build.py [max_positions=4000] [max_games=200]
 - `data/tree.json`, `data/games.json`: the built data.
 - `engine/`: [Stockfish.js 19](https://github.com/nmrugg/stockfish.js) lite single-threaded build (GPL-3.0), unmodified release files v19.0.2.
 - `fonts/`: Archivo and Inter (SIL Open Font License, see the `OFL-*.txt` files), as in En Prise.
+- `sounds/`: the SFX sound set by [Enigmahack](https://github.com/Enigmahack) from [Lichess](https://github.com/lichess-org/lila/tree/master/public/sound/sfx) (AGPLv3+, see lila's `COPYING.md`): Move, Capture, Check, Victory, Defeat and Draw, unmodified. Castling uses the move sound, checkmate the check sound followed by the game result.
 - `tests.html`: perft checks for the rules, and checks that every tree move and every game replays legally. Serve the folder over http and open it.
 
 ## Licence
