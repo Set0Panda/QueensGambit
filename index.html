@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.31">
+<meta name="build" content="2026-12-18.32">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -236,6 +236,15 @@ details.note[open] summary{margin-bottom:4px}
 @media(max-height:740px){.hm{padding-top:58px;gap:8px}.tag,.foot .cred{display:none}.playBtn{min-height:56px;font-size:27px}}
 @media (max-width:430px){.tile.sm b{font-size:13.5px!important;line-height:1.12}.tile.sm{padding-left:6px!important;padding-right:6px!important}}
 @media (max-height:600px){.hm{gap:5px!important;padding-top:50px!important}.hstats{margin-bottom:0}}
+/* home: squeeze step by step until it fits the window (set by homeFit) */
+body.home.fit1 .hm{gap:5px!important;padding-top:48px!important;padding-bottom:6px!important}
+body.home.fit1 .foot{display:none}
+body.home.fit2 .brand .logo{width:52px!important;height:52px!important;border-radius:14px!important}
+body.home.fit2 .brand .ttl{font-size:25px!important}
+body.home.fit2 .playBtn{min-height:50px!important;font-size:26px!important}
+body.home.fit2 .row{padding:5px 12px!important}
+body.home.fit3 .tiles .tile em{display:none}
+body.home.fit3 .tile{min-height:0!important;padding-top:6px!important;padding-bottom:6px!important}
 </style>
 </head>
 <body>
@@ -432,9 +441,9 @@ d.textContent=(/^es/i.test(navigator.language||'')?'La app no pudo arrancar en e
 window.addEventListener('error',function(e){if(!window.QG_OK&&e.message)window.QG_ERR(e.message)});
 window.addEventListener('load',function(){setTimeout(function(){if(!window.QG_OK)window.QG_ERR('startup did not finish')},4000)});
 </script>
-<script src="config.js?b=2026-12-18.31"></script>
+<script src="config.js?b=2026-12-18.32"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.31"></script>
+<script src="js/es.js?b=2026-12-18.32"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -542,7 +551,7 @@ function chipShow(q){const c=$(q),o=c&&c.querySelector('.chip.on');if(o)setTimeo
 const SCREENS=['home','explore','drill','games','plans','play','settings','mine'];
 let depth=0; // history steps pushed since home
 function push(st){history.pushState(st,'');depth++}
-function show(s,fromBack){if(!fromBack&&s!=='home'&&s!==cur)push({s});SCREENS.forEach(x=>$('#'+x).hidden=x!==s);document.body.classList.toggle('home',s==='home');$('#title').textContent=tr(({explore:'Explore',drill:'Drill',games:'Master games',plans:'Plans & traps',play:'Play Stockfish',settings:'Settings',mine:'My games'})[s]||'');$('#homeBtn').hidden=s==='home';window.scrollTo(0,0);cur=s;if(s==='home')renderHome()}
+function show(s,fromBack){if(s!=='home')document.body.classList.remove('fit1','fit2','fit3');if(!fromBack&&s!=='home'&&s!==cur)push({s});SCREENS.forEach(x=>$('#'+x).hidden=x!==s);document.body.classList.toggle('home',s==='home');$('#title').textContent=tr(({explore:'Explore',drill:'Drill',games:'Master games',plans:'Plans & traps',play:'Play Stockfish',settings:'Settings',mine:'My games'})[s]||'');$('#homeBtn').hidden=s==='home';window.scrollTo(0,0);cur=s;if(s==='home')renderHome()}
 let cur='home';
 let goingHome=false;
 // Home always ends on the home screen: show it now, then drop the screens this visit added to the history
@@ -1220,6 +1229,10 @@ if(S.newsSeen!==NEWS[0].id){if(Object.keys(S.cards).length||S.rec.w+S.rec.d+S.re
 
 // ---------- home ----------
 function gambitKey(){let p=new Pos();for(const u of['d2d4','d7d5','c2c4'])p=p.playUci(u);return p.key()}
+function homeFit(){ // shrink the home screen in steps until nothing needs scrolling
+  const b=document.body;b.classList.remove('fit1','fit2','fit3');if(cur!=='home')return;
+  for(const c of ['fit1','fit2','fit3']){if(document.scrollingElement.scrollHeight<=innerHeight+1)break;b.classList.add(c)}}
+addEventListener('resize',()=>{clearTimeout(homeFit.t);homeFit.t=setTimeout(homeFit,120)});
 function renderHome(){
   if(!ROOT)return;
   const side=tr(S.side==='w'?'White':'Black'),other=tr(S.side==='w'?'Black':'White');
@@ -1243,6 +1256,7 @@ function renderHome(){
   if(g)$('#hResumeTxt').textContent=tr('{0} vs Stockfish {1}',tr(g.me==='w'?'White':'Black'),lvT(g.level).replace(/ \(.*/,''))+' · …'+sL(lineText(g.path).split(' ').slice(-3).join(' '));
   $('#hSound').innerHTML=S.sound?ICON_SOUND:ICON_MUTE;
   $('#offTxt').textContent=!navigator.onLine?tr('Offline · everything still works'):(navigator.serviceWorker&&navigator.serviceWorker.controller)?tr('Ready to play offline'):'';
+  homeFit();
 }
 window.addEventListener('online',renderHome);window.addEventListener('offline',renderHome);
 const ICON_SOUND=$('#hSound').innerHTML,ICON_MUTE=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>`;
