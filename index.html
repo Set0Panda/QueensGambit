@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.20">
+<meta name="build" content="2026-12-18.21">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -410,13 +410,21 @@ details.note[open] summary{margin-bottom:4px}
   </section>
 </div>
 
-<script src="config.js?b=2026-12-18.20"></script>
+<script>
+window.QG_ERR=function(m){if(document.getElementById('qgErr'))return;var d=document.createElement('div');d.id='qgErr';d.setAttribute('role','alert');
+d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#5a1d14;color:#fff;border-radius:12px;padding:12px 14px;font:14px/1.4 system-ui,sans-serif';
+d.textContent=(/^es/i.test(navigator.language||'')?'La app no pudo arrancar en este navegador. Actualízalo o abre la página en Chrome, Edge, Firefox o Safari actualizados. Detalle: ':'The app could not start in this browser. Please update it, or open the page in an up-to-date Chrome, Edge, Firefox or Safari. Details: ')+m;
+(document.body||document.documentElement).appendChild(d)};
+window.addEventListener('error',function(e){if(!window.QG_OK&&e.message)window.QG_ERR(e.message)});
+window.addEventListener('load',function(){setTimeout(function(){if(!window.QG_OK)window.QG_ERR('startup did not finish')},4000)});
+</script>
+<script src="config.js?b=2026-12-18.21"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.20"></script>
+<script src="js/es.js?b=2026-12-18.21"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
-const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=q=>document.querySelector(q),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const BASE='<path class="f" d="M24 86h52a4 4 0 0 0 4-4v-1a4 4 0 0 0-4-4H24a4 4 0 0 0-4 4v1a4 4 0 0 0 4 4z"/>';
 const SHAPES={
   p:'<path class="f" d="M36 77c0-12 6-20 9-27h10c3 7 9 15 9 27z"/><rect class="f" x="39" y="44" width="22" height="7" rx="3.5"/><circle class="f" cx="50" cy="33" r="12"/>'+BASE,
@@ -428,7 +436,7 @@ const SHAPES={
 };
 // ---------- storage ----------
 let S={};try{S=JSON.parse(localStorage.getItem('qg1')||'{}')||{}}catch(e){}
-S.side??='w';S.sound??=true;S.coords??=true;S.cards??={};S.drillFrom??=null;S.flipX??=null;S.streak??={day:'',n:0};S.rec??={w:0,d:0,l:0};S.read??={};S.guessed??=[0,0];S.xPath??=null;S.game??=null;
+if(S.side==null)S.side='w';if(S.sound==null)S.sound=true;if(S.coords==null)S.coords=true;if(S.cards==null)S.cards={};if(S.drillFrom==null)S.drillFrom=null;if(S.flipX==null)S.flipX=null;if(S.streak==null)S.streak={day:'',n:0};if(S.rec==null)S.rec={w:0,d:0,l:0};if(S.read==null)S.read={};if(S.guessed==null)S.guessed=[0,0];if(S.xPath==null)S.xPath=null;if(S.game==null)S.game=null;
 const LANG=S.lang||(/^es\b/i.test(navigator.language||'')?'es':'en');document.documentElement.lang=LANG;
 function tr(s,...a){const r=LANG==='es'&&typeof ES!=='undefined'&&ES[s]!=null?ES[s]:s.replace(/^[a-z]+\|/,'');return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r}
 const sL=s=>LANG==='es'?String(s).replace(/[NBRQK]/g,x=>({N:'C',B:'A',R:'T',Q:'D',K:'R'})[x]):s; // Spanish piece letters in moves
@@ -842,7 +850,7 @@ const ENG={w:null,ready:null,busy:Promise.resolve(),
 // ---------- play ----------
 const LEVELS=[{t:'Beginner (about 800)',skill:0,ms:150},{t:'Novice (about 1000)',skill:3,ms:200},{t:'Casual (about 1200)',skill:6,ms:250},
   {t:'1350',elo:1350},{t:'1500',elo:1500},{t:'1700',elo:1700},{t:'1900',elo:1900},{t:'2100',elo:2100},{t:'2300',elo:2300},{t:'2500',elo:2500},{t:'2700',elo:2700},{t:'3000',elo:3000},{t:'Full strength',full:true}];
-S.level??=4;S.showEval??=false;
+if(S.level==null)S.level=4;if(S.showEval==null)S.showEval=false;
 const gb=Board('#gBoard','#gArrows',{onMove:u=>gUser(u)});
 let GM={};
 const lvT=i=>tr(LEVELS[i].t);
@@ -852,7 +860,7 @@ $('#gFrom').onchange=()=>{if(GM.setup)gSetup()};
 function gStart(path,startPly){
   const from=$('#gFrom').value;
   if(!path)path=from==='qg'?['d2d4','d7d5','c2c4']:from==='here'?(GM.herePath||[]):[];
-  GM={view:null,path:path.slice(),pos:[new Pos()],sans:[],me:S.side,over:null,herePath:GM.herePath,think:false,review:null,gen:(GM.gen||0)+1,startPly:startPly??path.length};
+  GM={view:null,path:path.slice(),pos:[new Pos()],sans:[],me:S.side,over:null,herePath:GM.herePath,think:false,review:null,gen:(GM.gen||0)+1,startPly:startPly==null?path.length:startPly};
   for(const u of GM.path){const p=GM.pos[GM.pos.length-1],m=p.uciMove(u);GM.sans.push(p.san(m));GM.pos.push(p.push(m))}
   $('#gLevel').value=S.level;gb.flip(S.side==='b');$('#gReview').hidden=true;
   fbG('info',GM.path.length?tr('Game starts after {0}.',sL(lineText(GM.path))):tr('Game starts from the initial position.'));
@@ -874,7 +882,7 @@ function gDraw(arrows){
   let nm='';for(const p of GM.pos){const t=T[p.key()];if(t&&t.name)nm=t.name}
   $('#gSub').textContent=tr('You: {0} · Stockfish: {1}',tr(GM.me==='w'?'White':'Black'),lvT(S.level))+(nm?` · ${ON(nm)}`:'');
   const p=gCur();gb.set(p,{lm:GM.path[GM.path.length-1],arrows:arrows||[]});gb.enable(!GM.over&&!GM.think&&p.turn===GM.me);
-  $('#gMoves').innerHTML=GM.sans.map((s,j)=>(j%2===0?`<span class="n">${j/2+1}.</span>`:'')+`<button data-i="${j+1}" ${GM.over?'':'disabled'} class="${j===(GM.view??GM.sans.length)-1?'cur':''}">${esc(sL(s))}</button>`).join('');
+  $('#gMoves').innerHTML=GM.sans.map((s,j)=>(j%2===0?`<span class="n">${j/2+1}.</span>`:'')+`<button data-i="${j+1}" ${GM.over?'':'disabled'} class="${j===(GM.view==null?GM.sans.length:GM.view)-1?'cur':''}">${esc(sL(s))}</button>`).join('');
   if(GM.over)$('#gMoves').querySelectorAll('button').forEach(b=>b.onclick=()=>gView(+b.dataset.i));
   const c=$('#gMoves .cur');if(c)c.scrollIntoView({block:'nearest'});
   $('#gEvbar').style.visibility=S.showEval||GM.over?'visible':'hidden';$('#gEvalT').classList.toggle('on',S.showEval);
@@ -975,17 +983,17 @@ $('#xDrill').onclick=()=>{const k=xKey();if(!T[k]){alert(tr('Drilling works insi
 $('#xPlay').onclick=()=>{GM.herePath=X.path.slice();$('#gFromHere').hidden=false;$('#gFrom').value='here';show('play');ENG.start();gHere()};
 
 // keyboard: arrows step through Explore, games and lessons
-document.addEventListener('keydown',e=>{if(e.target.closest?.('input,select,textarea'))return;
+document.addEventListener('keydown',e=>{if((e.target.closest&&e.target.closest('input,select,textarea')))return;
   const k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight')return;
-  if(cur==='play'&&GM.over){e.preventDefault();gView((GM.view??GM.sans.length)+(k==='ArrowLeft'?-1:1));return}
+  if(cur==='play'&&GM.over){e.preventDefault();gView((GM.view==null?GM.sans.length:GM.view)+(k==='ArrowLeft'?-1:1));return}
   const a={explore:['#xBack','#xFwd'],games:['#vBack','#vFwd'],plans:['#pBack','#pFwd']}[cur];if(!a||(cur==='games'&&$('#gView').hidden))return;
   e.preventDefault();$(k==='ArrowLeft'?a[0]:a[1]).click()});
-document.addEventListener('keydown',e=>{if(e.target.closest?.('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+document.addEventListener('keydown',e=>{if((e.target.closest&&e.target.closest('input,select,textarea'))||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Escape'&&cur!=='home'){e.preventDefault();$('#homeBtn').click();return}
   if(cur==='drill'){if(e.key==='Enter'||e.key==='n'){e.preventDefault();$('#dNext').click()}else if(e.key==='h')$('#dHint').click()}});
 
 // ---------- my games (Lichess and Chess.com) ----------
-S.mine??={li:'',cc:'',games:[],fetched:0};
+if(S.mine==null)S.mine={li:'',cc:'',games:[],fetched:0};
 async function fetchT(url,opt={}){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);try{return await fetch(url,{...opt,signal:ac.signal})}finally{clearTimeout(tm)}}
 function sanUci(p,tok){ // one move in SAN to UCI, or null
   const t=tok.replace(/[+#!?]/g,'').replace(/0/g,'O');const L=p.legal();
@@ -1189,7 +1197,7 @@ function renderHome(){
   const g=S.game;$('#hResume').hidden=!(g&&g.path.length>g.startPly);
   if(g)$('#hResumeTxt').textContent=tr('{0} vs Stockfish {1}',tr(g.me==='w'?'White':'Black'),lvT(g.level).replace(/ \(.*/,''))+' · …'+sL(lineText(g.path).split(' ').slice(-3).join(' '));
   $('#hSound').innerHTML=S.sound?ICON_SOUND:ICON_MUTE;
-  $('#offTxt').textContent=!navigator.onLine?tr('Offline · everything still works'):navigator.serviceWorker?.controller?tr('Ready to play offline'):'';
+  $('#offTxt').textContent=!navigator.onLine?tr('Offline · everything still works'):(navigator.serviceWorker&&navigator.serviceWorker.controller)?tr('Ready to play offline'):'';
 }
 window.addEventListener('online',renderHome);window.addEventListener('offline',renderHome);
 const ICON_SOUND=$('#hSound').innerHTML,ICON_MUTE=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>`;
@@ -1220,10 +1228,10 @@ let AC=null;
 function snd(kind){
   if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
     const t=AC.currentTime,tone=(f,d,v,type='triangle',at=0)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+at+d);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+d)};
-    ({move:()=>tone(420,.07,.25),capture:()=>{tone(300,.09,.35);tone(180,.12,.25,'square',.01)},check:()=>{tone(660,.1,.22);tone(880,.12,.2,'triangle',.08)},
-      ok:()=>{tone(660,.1,.18);tone(990,.16,.16,'sine',.08)},bad:()=>tone(150,.2,.3,'sawtooth'),end:()=>{tone(523,.15,.2);tone(659,.15,.2,'triangle',.12);tone(784,.25,.2,'triangle',.24)}})[kind]?.();
+    const play=({move:()=>tone(420,.07,.25),capture:()=>{tone(300,.09,.35);tone(180,.12,.25,'square',.01)},check:()=>{tone(660,.1,.22);tone(880,.12,.2,'triangle',.08)},
+      ok:()=>{tone(660,.1,.18);tone(990,.16,.16,'sine',.08)},bad:()=>tone(150,.2,.3,'sawtooth'),end:()=>{tone(523,.15,.2);tone(659,.15,.2,'triangle',.12);tone(784,.25,.2,'triangle',.24)}})[kind];if(play)play();
   }catch(e){}
-  if(kind==='bad')navigator.vibrate?.(70);
+  if(kind==='bad')if(navigator.vibrate)navigator.vibrate(70);
 }
 function sndFor(p,u){const m=p.uciMove(u);if(!m)return;const q=p.push(m);snd(q.inCheck()?'check':(p.b[m[1]]||(p.b[m[0]]&&p.b[m[0]].toLowerCase()==='p'&&m[0]%8!==m[1]%8))?'capture':'move')}
 // install button (Android/desktop Chrome)
@@ -1252,7 +1260,7 @@ async function load(){
     if(GO[go]){history.replaceState(history.state,'',location.pathname);$(GO[go]).click()}
   }catch(e){alert(tr('Could not load the opening data. Open the app through a web server (or the live site), not as a file.'));console.error(e)}
 }
-document.body.classList.add("home");trStatic();setSide(S.side);load();
+document.body.classList.add("home");trStatic();setSide(S.side);load();window.QG_OK=true;
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 // updates: compare this page's build with the live one when the app opens or comes back to the front
 const BUILD=document.querySelector('meta[name=build]').content;
@@ -1263,7 +1271,7 @@ async function checkUpdate(){
     if(m&&m[1]!==BUILD){$('#updBox').hidden=false}}catch(e){}
 }
 $('#updBox').onclick=async()=>{$('#updBtn').textContent=tr('Updating…');
-  try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}
+  try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}
   location.reload()};
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,30*60e3);
 </script>
