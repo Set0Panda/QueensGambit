@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.28">
+<meta name="build" content="2026-12-18.29">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -431,9 +431,9 @@ d.textContent=(/^es/i.test(navigator.language||'')?'La app no pudo arrancar en e
 window.addEventListener('error',function(e){if(!window.QG_OK&&e.message)window.QG_ERR(e.message)});
 window.addEventListener('load',function(){setTimeout(function(){if(!window.QG_OK)window.QG_ERR('startup did not finish')},4000)});
 </script>
-<script src="config.js?b=2026-12-18.28"></script>
+<script src="config.js?b=2026-12-18.29"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.28"></script>
+<script src="js/es.js?b=2026-12-18.29"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -691,8 +691,9 @@ function dMove(u){
     const ev=evOf(hit.to);
     const also=good.filter(m=>m!==hit).map(m=>sL(m.s));
     fb('ok',`<b>✓ ${esc(san)}</b> — `+tr('played in {0}% of master games',pct(hit.n,tot))+(ev?', Stockfish '+evStr(ev):'')+'.'+(also.length?' '+tr('Also good: {0}.',esc(also.join(', '))):''));
-    D.fbKeep=true;db.set(D.pos,{lm:D.path[D.path.length-1],arrows:[[u,'g']]});
-    if(Q&&k===Q.items[Q.i].k){D.done=true;db.enable(false);const e=$('#dFb');e.innerHTML+=' '+tr(Q.i<Q.items.length-1?'Press Next position.':'That was the last one: press Next position to finish.')}else setTimeout(()=>advance(u),350);
+    D.fbKeep=true;
+    // the piece lands at once; the reply comes after the usual short pause
+    if(Q&&k===Q.items[Q.i].k){D.done=true;db.enable(false);db.set(D.pos.playUci(u),{lm:u});const e=$('#dFb');e.innerHTML+=' '+tr(Q.i<Q.items.length-1?'Press Next position.':'That was the last one: press Next position to finish.')}else advance(u);
   }else{
     snd('bad');if(D.tries===0){D.slip={k,c:S.cards[k]?Object.assign({},S.cards[k]):null,sess:D.sess.slice()};grade(k,false);D.sess[1]++}else D.slip=null;D.tries++;D.missed=true;
     const best=good[0];const why=mv?tr('{0} is played in only {1}% of master games',esc(san),pct(mv.n,tot))+(evOf(mv.to)?' (Stockfish '+evStr(evOf(mv.to))+')':'')+'.':tr("{0} isn't in the masters book here.",esc(san));
