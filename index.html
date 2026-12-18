@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.36">
+<meta name="build" content="2026-12-18.37">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -453,9 +453,9 @@ d.textContent=(/^es/i.test(navigator.language||'')?'La app no pudo arrancar en e
 window.addEventListener('error',function(e){if(!window.QG_OK&&e.message)window.QG_ERR(e.message)});
 window.addEventListener('load',function(){setTimeout(function(){if(!window.QG_OK)window.QG_ERR('startup did not finish')},4000)});
 </script>
-<script src="config.js?b=2026-12-18.36"></script>
+<script src="config.js?b=2026-12-18.37"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.36"></script>
+<script src="js/es.js?b=2026-12-18.37"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -1253,8 +1253,12 @@ if(S.newsSeen!==NEWS[0].id){if(Object.keys(S.cards).length||S.rec.w+S.rec.d+S.re
 function gambitKey(){let p=new Pos();for(const u of['d2d4','d7d5','c2c4'])p=p.playUci(u);return p.key()}
 function homeFit(){ // shrink the home screen in steps until nothing needs scrolling
   const b=document.body;b.classList.remove('fit1','fit2','fit3');if(cur!=='home')return;
-  for(const c of ['fit1','fit2','fit3']){if(document.scrollingElement.scrollHeight<=innerHeight+1)break;b.classList.add(c)}}
-addEventListener('resize',()=>{clearTimeout(homeFit.t);homeFit.t=setTimeout(homeFit,120)});
+  // measure where the content ends, not the page height: on some phones 100dvh is briefly taller than the window while loading
+  const fits=()=>{const vh=Math.min(innerHeight,document.documentElement.clientHeight||innerHeight);let bot=0;for(const e of $('#home').children)if(e.offsetParent){const r=e.getBoundingClientRect();if(r.height)bot=Math.max(bot,r.bottom+scrollY)}return bot+10<=vh};
+  for(const c of ['fit1','fit2','fit3']){if(fits())break;b.classList.add(c)}}
+const homeFitSoon=()=>{clearTimeout(homeFit.t);homeFit.t=setTimeout(homeFit,120)};
+addEventListener('resize',homeFitSoon);addEventListener('load',homeFitSoon);addEventListener('pageshow',homeFitSoon);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(homeFitSoon); // fonts change the size of everything
 function renderHome(){
   if(!ROOT)return;
   const side=tr(S.side==='w'?'White':'Black'),other=tr(S.side==='w'?'Black':'White');
