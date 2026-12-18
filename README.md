@@ -17,6 +17,10 @@ The home screen shows what to do next (start, review the positions due, or drill
 
 Moves slide on the board. The drill has Retry line, a list of your trickiest positions, and Drill from here in Explore. Playing Stockfish: a Hint button, the opening name as you play, and Copy PGN after the game. Lessons have Play from here.
 
+**Play Stockfish** opens on a setup step: choose your side, the strength and where to start, then press Start game. Starting over before you have made a move never counts as a loss.
+
+**Languages:** English and Spanish (`js/es.js`). Spanish is picked automatically when the device is set to Spanish, or in Settings › Language · Idioma. Spanish shows moves with Spanish piece letters (C, A, T, D, R) and translates opening names.
+
 **Phones:** every screen fits without scrolling the page. Board screens keep the board in place and scroll only the panel below it, buttons use short labels (Undo, Eval, Best…), and line and lesson chips swipe sideways.
 
 **Offline:** after the first visit everything (positions, games, lessons and Stockfish) is saved on the device, and the whole app works with no connection; the home screen says "Ready to play offline".
