@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.21">
+<meta name="build" content="2026-12-18.22">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -182,6 +182,9 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
 .msum{display:grid;gap:4px;margin:10px 0;font-size:13.5px}.msum .ln{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}.msum .ln span:last-child{color:var(--mute);white-space:nowrap}
 .grow .won{color:var(--ok)}.grow .lost{color:var(--bad)}.grow .dev{color:var(--acc)}
 .mcard{border:1px solid var(--acc);border-radius:14px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.45;text-align:left}.mcard p{margin:6px 0 10px}.mcard .acbtns .ghost{flex:1 1 100%}
+.newsback{position:fixed;inset:0;z-index:50;background:rgba(6,12,8,.72);display:grid;place-items:center;padding:16px}.newsback[hidden]{display:none}
+.newscard{background:var(--bg2,#1d3324);border:1px solid var(--line);border-radius:18px;padding:18px 18px 14px;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.newscard h2{margin:0 0 6px}.newscard h3{font-size:13px;color:var(--mute);margin:12px 0 4px;font-weight:600}.newscard ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.45}.newscard .big{width:100%;margin-top:14px}
 .acform{display:grid;gap:8px;margin:8px 0}.acbtns{display:flex;gap:8px;flex-wrap:wrap}.acbtns .big{flex:1 1 100%}.acbtns .ghost{flex:1}#acMsg:empty{display:none}.acswitch{border:1px solid var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px}#acCap:empty{display:none}#acCap{min-height:65px}#acMsg{margin:4px 0 8px}
 #hSync.ok svg{stroke:var(--ok)}#hSync.bad svg{stroke:var(--bad)}#hSync.busy svg{opacity:.5}
 @media (max-width:430px){#hLangTxt{font-size:0}#hLangTxt::after{content:attr(data-s);font-size:14px}.ib.lng{padding:0 12px 0 10px}}
@@ -278,6 +281,7 @@ details.note[open] summary{margin-bottom:4px}
       <div class="setrow"><div>Your side<small>The colour you learn, drill and play.</small></div><div class="seg" id="setSide" style="flex:none"><button data-side="w">White</button><button data-side="b">Black</button></div></div>
       <div class="setrow"><div>Language · Idioma</div><div class="seg" id="setLang" style="flex:none"><button data-l="en">English</button><button data-l="es">Español</button></div></div>
       <div class="setrow" id="instRow"><div>Install the app<small id="instTxt"></small></div><button class="ghost" id="instBtn" hidden>Install</button></div>
+      <div class="setrow"><div>What's new<small>Recent changes to the app.</small></div><button class="ghost" id="setNews">Show</button></div>
       <div id="acct" hidden>
         <div class="setrow"><div>Account<small id="acTxt">Sign in to keep your progress in sync on all your devices.</small></div><button class="ghost" id="acSync" hidden>Sync now</button><button class="ghost" id="acOut" hidden>Sign out</button></div>
         <form id="acForm" class="acform" autocomplete="on">
@@ -360,6 +364,7 @@ details.note[open] summary{margin-bottom:4px}
     </div>
   </section>
 
+  <div id="newsBack" class="newsback" hidden><div class="newscard" role="dialog" aria-modal="true" aria-labelledby="newsTitle"><h2 id="newsTitle">What's new</h2><div id="newsBody"></div><button class="big" id="newsOk">Got it</button></div></div>
   <!-- MY GAMES -->
   <section id="mine" hidden>
     <div class="panel">
@@ -418,9 +423,9 @@ d.textContent=(/^es/i.test(navigator.language||'')?'La app no pudo arrancar en e
 window.addEventListener('error',function(e){if(!window.QG_OK&&e.message)window.QG_ERR(e.message)});
 window.addEventListener('load',function(){setTimeout(function(){if(!window.QG_OK)window.QG_ERR('startup did not finish')},4000)});
 </script>
-<script src="config.js?b=2026-12-18.21"></script>
+<script src="config.js?b=2026-12-18.22"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.21"></script>
+<script src="js/es.js?b=2026-12-18.22"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -1173,6 +1178,18 @@ async function sbInit(){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&SB.user){clearTimeout(SB.t);syncNow()}else if(SB.user)syncSoon()});
 }
 sbInit();
+
+// ---------- what's new ----------
+const NEWS=[{"id": "2026-12-18b", "date": "2026-12-18", "en": ["<b>My games is clearer.</b> A results card explains what leaving the book means, with buttons to practise those positions as White or as Black, one at a time.", "The home screen now shows positions due for your other colour.", "<b>Master games start in guess mode.</b> Tap Show the moves to see the game.", "Works in older phone browsers, and shows a message instead of a dead page if something goes wrong."], "es": ["<b>Mis partidas es más claro.</b> Una tarjeta explica qué significa salir del libro, con botones para practicar esas posiciones con blancas o con negras, una a una.", "La pantalla de inicio muestra las posiciones pendientes de tu otro color.", "<b>Las partidas de maestros empiezan en modo adivinar.</b> Toca Ver las jugadas para ver la partida.", "Funciona en navegadores de móvil más antiguos y muestra un aviso en lugar de una página sin respuesta si algo falla."]}, {"id": "2026-12-18a", "date": "2026-12-18", "en": ["<b>Sign in to sync</b> your progress between phone and computer (top right of the home screen).", "<b>My games:</b> fetch your Lichess and Chess.com games and see where you left the master book.", "Install it on a computer, with shortcuts to Drill, Play, Explore and My games.", "Spanish, and a setup step before each game against Stockfish."], "es": ["<b>Inicia sesión para sincronizar</b> tu progreso entre el móvil y el ordenador (arriba a la derecha en el inicio).", "<b>Mis partidas:</b> trae tus partidas de Lichess y Chess.com y mira dónde saliste del libro de los maestros.", "Instálala en el ordenador, con accesos directos a Practicar, Jugar, Explorar y Mis partidas.", "Español, y un paso de preparación antes de cada partida contra Stockfish."]}];
+function newsShow(){const L=LANG==='es'?'es':'en';
+  $('#newsBody').innerHTML=NEWS.map(n=>'<h3>'+new Date(n.date+'T12:00').toLocaleDateString(LANG,{day:'numeric',month:'long',year:'numeric'})+'</h3><ul>'+n[L].map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('');
+  $('#newsBack').hidden=false;$('#newsOk').focus();S.newsSeen=NEWS[0].id;saveLocal()}
+function newsHide(){$('#newsBack').hidden=true}
+$('#newsOk').onclick=newsHide;$('#newsBack').onclick=e=>{if(e.target.id==='newsBack')newsHide()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#newsBack').hidden){e.stopPropagation();newsHide()}},true);
+$('#setNews').onclick=newsShow;
+// once after an update: only for people who were already using the app; brand-new players just start
+if(S.newsSeen!==NEWS[0].id){if(Object.keys(S.cards).length||S.rec.w+S.rec.d+S.rec.l||S.newsSeen)setTimeout(newsShow,700);else{S.newsSeen=NEWS[0].id;saveLocal()}}
 
 // ---------- home ----------
 function gambitKey(){let p=new Pos();for(const u of['d2d4','d7d5','c2c4'])p=p.playUci(u);return p.key()}
