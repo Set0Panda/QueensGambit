@@ -29,6 +29,8 @@ Moves slide on the board. The drill has Retry line, a list of your trickiest pos
 
 Merging never loses practice: for each drill position the copy with more attempts wins, records and guess counts keep the higher figure, lessons read combine, and the newer My games fetch wins. Sound, language, side and an unfinished game stay per device. The Supabase client (`vendor/supabase.js`, supabase-js, MIT licence) is bundled so nothing loads from a CDN, and only loads when sync is set up.
 
+**Installing:** on a computer, Chrome and Edge install it from the Install button on the home screen, Settings › Install the app, or the install icon in the address bar. It then opens in its own window from the Start menu or desktop, works offline, and its taskbar or right-click menu has shortcuts to Drill, Play Stockfish, Explore and My games. The install window shows the screenshots in `screenshots/`. On phones: Install in Chrome on Android; Share › Add to Home Screen in Safari on iPhone. Settings explains the steps for browsers that have no install button.
+
 **Languages:** English and Spanish (`js/es.js`). Spanish is picked automatically when the device is set to Spanish, with the English / Español button at the top right of the home screen, or in Settings › Language · Idioma. Spanish shows moves with Spanish piece letters (C, A, T, D, R) and translates opening names.
 
 **Phones:** every screen fits without scrolling the page. Board screens keep the board in place and scroll only the panel below it, buttons use short labels (Undo, Eval, Best…), and line and lesson chips swipe sideways.

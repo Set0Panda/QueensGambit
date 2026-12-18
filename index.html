@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.12">
+<meta name="build" content="2026-12-18.13">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -272,6 +272,7 @@ details.note[open] summary{margin-bottom:4px}
       <div class="setrow"><div>Evaluation bar when playing<small>Shows Stockfish's view during your games.</small></div><button class="sw" id="setEval" aria-label="Evaluation"></button></div>
       <div class="setrow"><div>Your side<small>The colour you learn, drill and play.</small></div><div class="seg" id="setSide" style="flex:none"><button data-side="w">White</button><button data-side="b">Black</button></div></div>
       <div class="setrow"><div>Language · Idioma</div><div class="seg" id="setLang" style="flex:none"><button data-l="en">English</button><button data-l="es">Español</button></div></div>
+      <div class="setrow" id="instRow"><div>Install the app<small id="instTxt"></small></div><button class="ghost" id="instBtn" hidden>Install</button></div>
       <div id="acct" hidden>
         <div class="setrow"><div>Account<small id="acTxt">Sign in to keep your progress in sync on all your devices.</small></div><button class="ghost" id="acSync" hidden>Sync now</button><button class="ghost" id="acOut" hidden>Sign out</button></div>
         <form id="acForm" class="acform" autocomplete="on">
@@ -402,9 +403,9 @@ details.note[open] summary{margin-bottom:4px}
   </section>
 </div>
 
-<script src="config.js?b=2026-12-18.12"></script>
+<script src="config.js?b=2026-12-18.13"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.12"></script>
+<script src="js/es.js?b=2026-12-18.13"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -1186,8 +1187,20 @@ function snd(kind){
 }
 function sndFor(p,u){const m=p.uciMove(u);if(!m)return;const q=p.push(m);snd(q.inCheck()?'check':(p.b[m[1]]||(p.b[m[0]]&&p.b[m[0]].toLowerCase()==='p'&&m[0]%8!==m[1]%8))?'capture':'move')}
 // install button (Android/desktop Chrome)
-let instEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;$('#hInstall').hidden=false});
-$('#hInstall').onclick=async()=>{if(!instEvt)return;instEvt.prompt();await instEvt.userChoice;instEvt=null;$('#hInstall').hidden=true};
+let instEvt=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function instHelp(){const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1);
+  if(standalone())return tr('Installed. You are using the app.');
+  if(instEvt)return tr('Opens in its own window, from the Start menu, desktop or home screen, and works offline.');
+  if(ios)return tr('In Safari: Share, then Add to Home Screen.');
+  if(/Firefox\//.test(u))return tr('Firefox on a computer cannot install apps. Open this page in Chrome or Edge and use Install.');
+  if(/Safari\//.test(u)&&!/Chrome|Chromium|Edg\//.test(u))return tr('In Safari on a Mac: File, then Add to Dock.');
+  return tr('Use your browser\'s menu: Install app, or Add to Home screen. In Chrome and Edge on a computer there is also an install button at the right of the address bar.')}
+function instRender(){const t=$('#instTxt');if(!t)return;t.textContent=instHelp();$('#instBtn').hidden=!instEvt||standalone();$('#hInstall').hidden=!instEvt||standalone()}
+async function instGo(){if(!instEvt)return;instEvt.prompt();await instEvt.userChoice;instEvt=null;instRender()}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;instRender()});
+window.addEventListener('appinstalled',()=>{instEvt=null;instRender()});
+$('#hInstall').onclick=instGo;$('#instBtn').onclick=instGo;instRender();
 async function load(){
   try{
     const [t,g]=await Promise.all([fetch('data/tree.json').then(r=>r.json()),fetch('data/games.json').then(r=>r.json())]);
@@ -1195,6 +1208,8 @@ async function load(){
     xJumpFill();
     $('#gLine').innerHTML='<option value="">'+tr('All lines')+'</option>'+gLines().map(([l,c])=>`<option value="${esc(l)}">${esc(l==='Other'?tr('Other'):ON(l))} (${c})</option>`).join('');
     setSide(S.side);renderSettings();renderHome();
+    const go=new URLSearchParams(location.search).get('go'),GO={drill:'#tDrill',play:'#tPlay',explore:'#tExplore',mine:'#tMine'};
+    if(GO[go]){history.replaceState(history.state,'',location.pathname);$(GO[go]).click()}
   }catch(e){alert(tr('Could not load the opening data. Open the app through a web server (or the live site), not as a file.'));console.error(e)}
 }
 document.body.classList.add("home");trStatic();setSide(S.side);load();

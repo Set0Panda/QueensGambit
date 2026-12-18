@@ -32,5 +32,85 @@
   }
  ],
  "description": "Master the Queen's Gambit: master games, Stockfish, drills and plans.",
- "id": "./"
+ "id": "./",
+ "shortcuts": [
+  {
+   "name": "Drill",
+   "short_name": "Drill",
+   "description": "Practise your Queen's Gambit moves",
+   "url": "./?go=drill",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Play Stockfish",
+   "short_name": "Play",
+   "description": "Play a game against Stockfish",
+   "url": "./?go=play",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Explore",
+   "short_name": "Explore",
+   "description": "Explore the opening tree",
+   "url": "./?go=explore",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "My games",
+   "short_name": "My games",
+   "description": "Your Lichess and Chess.com games",
+   "url": "./?go=mine",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "screenshots/wide.png",
+   "sizes": "1280x800",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Home screen on a computer"
+  },
+  {
+   "src": "screenshots/explore-wide.png",
+   "sizes": "1280x800",
+   "type": "image/png",
+   "form_factor": "wide",
+   "label": "Exploring the opening tree"
+  }
+ ],
+ "categories": [
+  "games",
+  "education"
+ ],
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "any",
+ "lang": "en"
 }

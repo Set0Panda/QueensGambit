@@ -214,6 +214,12 @@ const ES={
 "The security check could not load. Check your connection.":"No se pudo cargar la comprobación de seguridad. Revisa tu conexión.",
 "Complete the security check first.":"Completa primero la comprobación de seguridad.",
 "The security check failed or expired. Try it again.":"La comprobación de seguridad falló o caducó. Vuelve a intentarlo.",
+"Install the app":"Instalar la app","Install":"Instalar","Installed. You are using the app.":"Instalada. Estás usando la app.",
+"Opens in its own window, from the Start menu, desktop or home screen, and works offline.":"Se abre en su propia ventana, desde el menú Inicio, el escritorio o la pantalla de inicio, y funciona sin conexión.",
+"In Safari: Share, then Add to Home Screen.":"En Safari: Compartir y luego Añadir a pantalla de inicio.",
+"Firefox on a computer cannot install apps. Open this page in Chrome or Edge and use Install.":"Firefox en un ordenador no puede instalar apps. Abre esta página en Chrome o Edge y usa Instalar.",
+"In Safari on a Mac: File, then Add to Dock.":"En Safari en un Mac: Archivo y luego Añadir al Dock.",
+"Use your browser's menu: Install app, or Add to Home screen. In Chrome and Edge on a computer there is also an install button at the right of the address bar.":"Usa el menú del navegador: Instalar app o Añadir a pantalla de inicio. En Chrome y Edge en un ordenador también hay un botón de instalar a la derecha de la barra de direcciones.",
 // lessons
 "Why 2.c4?":"¿Por qué 2.c4?",
 "White offers the c-pawn to pull Black's d-pawn away from the centre. If Black takes, White's e- and d-pawns can take over the middle of the board.":"Las Blancas ofrecen el peón c para alejar del centro el peón d de las Negras. Si las Negras capturan, los peones e y d de las Blancas pueden adueñarse del centro del tablero.",
