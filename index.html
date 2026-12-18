@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.24">
+<meta name="build" content="2026-12-18.25">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -186,6 +186,8 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
 .newscard{background:var(--bg2,#1d3324);border:1px solid var(--line);border-radius:18px;padding:18px 18px 14px;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .newscard h2{margin:0 0 6px}.newscard h3{font-size:13px;color:var(--mute);margin:12px 0 4px;font-weight:600}.newscard ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.45}.newscard .big{width:100%;margin-top:14px}
 .linkbtn{background:none;border:0;padding:0;color:var(--acc);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.xtools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 6px;font-size:13px}.xtools a{color:var(--acc);white-space:nowrap;text-decoration:none;font-weight:600}
+.mv .rep{margin-left:6px;color:var(--ok);font-weight:700}
 .acform{display:grid;gap:8px;margin:8px 0}.acbtns{display:flex;gap:8px;flex-wrap:wrap}.acbtns .big{flex:1 1 100%}.acbtns .ghost{flex:1}#acMsg:empty{display:none}.acswitch{border:1px solid var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px}#acCap:empty{display:none}#acCap{min-height:65px}#acMsg{margin:4px 0 8px}
 #hSync.ok svg{stroke:var(--ok)}#hSync.bad svg{stroke:var(--bad)}#hSync.busy svg{opacity:.5}
 @media (max-width:430px){#hLangTxt{font-size:0}#hLangTxt::after{content:attr(data-s);font-size:14px}.ib.lng{padding:0 12px 0 10px}}
@@ -311,6 +313,7 @@ details.note[open] summary{margin-bottom:4px}
       <div class="panel">
         <select id="xJump" style="float:right;max-width:46%" aria-label="Jump to a line"><option value="">Jump to a line…</option></select><h2 id="xName">Queen's Gambit</h2><div class="sub" id="xEco"></div>
         <div class="crumbs" id="xCrumbs"></div>
+        <div class="xtools"><span id="xMine" class="sub"></span><a id="xLichess" target="_blank" rel="noopener">Analyse on Lichess ↗</a></div>
         <div class="evline"><span class="evnum" id="xEv">–</span><span class="sub" id="xEvTxt"></span></div>
         <div class="evline"><span class="sub" id="xGames"></span><div class="wdb" id="xWdb" style="flex:1"></div></div>
         <table class="mv"><thead><tr><th>Move</th><th style="text-align:right">Games</th><th>White · Draw · Black</th><th style="text-align:right">Stockfish</th></tr></thead><tbody id="xMoves"></tbody></table>
@@ -424,9 +427,9 @@ d.textContent=(/^es/i.test(navigator.language||'')?'La app no pudo arrancar en e
 window.addEventListener('error',function(e){if(!window.QG_OK&&e.message)window.QG_ERR(e.message)});
 window.addEventListener('load',function(){setTimeout(function(){if(!window.QG_OK)window.QG_ERR('startup did not finish')},4000)});
 </script>
-<script src="config.js?b=2026-12-18.24"></script>
+<script src="config.js?b=2026-12-18.25"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.24"></script>
+<script src="js/es.js?b=2026-12-18.25"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -558,6 +561,10 @@ function xRender(){
   $('#xName').textContent=nm?ON(nm):tr("Queen's Gambit");$('#xEco').textContent=eco?eco+' · '+tr('move {0}, {1} to play',p.full,tr(p.turn==='w'?'White':'Black')):'';
   let s='',q=new Pos();X.path.forEach((u,i)=>{const m=q.uciMove(u),sn=q.san(m);s+=(i%2===0?`<span>${i/2+1}.</span>`:'')+`<button data-i="${i+1}" class="${i===X.path.length-1?'cur':''}">${esc(sL(sn))}</button> `;q=q.push(m)});
   $('#xCrumbs').innerHTML=s||tr('Start position');
+  $('#xLichess').href='https://lichess.org/analysis/'+p.fen().replace(/ /g,'_')+(S.side==='b'?'?color=black':'');
+  { // your drill progress in this position, when it's your move
+    let t='';if(n&&myTurn(k)&&goodMoves(k).length){const c=card(k);t=!c?tr('Your drill: not practised yet'):c.b>=2?tr('Your drill: learned ✓'):c.due<=Date.now()?tr('Your drill: due for review'):tr('Your drill: practised {0}×, {1} right',c.n,c.ok)}
+    $('#xMine').textContent=t}
   $('#xCrumbs').querySelectorAll('button').forEach(b=>b.onclick=()=>xGo(X.path.slice(0,+b.dataset.i)));
   const ev=n&&n.ev;$('#xEv').textContent=evStr(ev);setBar($('#xEvbar'),evCp(ev),xb.flipped);
   $('#xEvTxt').textContent=ev?tr('Stockfish depth {0} · best {1}',ev.depth,moveSan(k,ev.best)):tr('Stockfish is thinking…');
@@ -567,8 +574,8 @@ function xRender(){
     if(X.best)xb.arrows([[r.best,'g']])})}
   const tot=n?n.w+n.d+n.b:0;$('#xGames').textContent=n?(tot?tr('{0} master games',fmtN(tot)):''):tr('Not in the masters book');$('#xWdb').innerHTML=tot?wdb(n.w,n.d,n.b):'';$('#xWdb').hidden=!tot;
   const rows=(n?n.moves:[]).filter(m=>m.n>0||tot===0);
-  const bestU=ev&&ev.best;
-  $('#xMoves').innerHTML=rows.map(m=>{const ce=evOf(m.to);return `<tr data-u="${m.u}"><td class="s">${esc(sL(m.s))}${m.u===bestU?'<span class="best">'+tr('SF best')+'</span>':''}</td><td class="num">${m.n?fmtN(m.n)+' · '+pct(m.n,tot)+'%':''}</td><td class="bar">${m.n?`<div class="wdb">${wdb(m.w,m.d,m.b)}</div>`:''}</td><td class="num">${evStr(ce)}</td></tr>`}).join('');
+  const bestU=ev&&ev.best,repU=new Set(n&&myTurn(k)?goodMoves(k).map(m=>m.u):[]);
+  $('#xMoves').innerHTML=rows.map(m=>{const ce=evOf(m.to);return `<tr data-u="${m.u}"><td class="s">${esc(sL(m.s))}${m.u===bestU?'<span class="best">'+tr('SF best')+'</span>':''}${repU.has(m.u)?'<span class="rep" title="'+tr('Accepted in your drill')+'">✓</span>':''}</td><td class="num">${m.n?fmtN(m.n)+' · '+pct(m.n,tot)+'%':''}</td><td class="bar">${m.n?`<div class="wdb">${wdb(m.w,m.d,m.b)}</div>`:''}</td><td class="num">${evStr(ce)}</td></tr>`}).join('');
   $('#xMoves').querySelectorAll('tr').forEach(r=>r.onclick=()=>xPlay(r.dataset.u));
   $('#xNoBook').hidden=!!rows.length||!n;
   const tg=n?n.games:[];
@@ -878,8 +885,8 @@ function gStart(path,startPly){
   gDraw();gNewBtn();gMaybeEngine();
 }
 const gCur=()=>GM.pos[GM.pos.length-1];
-function gNewBtn(){const st=!!GM.setup;$('#gNew').innerHTML=st?'<span class="tl">'+tr('Start game')+'</span><span class="ts">'+tr('play|Start')+'</span>':'<span class="tl">'+tr('New game')+'</span><span class="ts">'+tr('New')+'</span>';
-  $('#gNew').setAttribute('aria-label',tr(st?'Start game':'New game'));['#gHint','#gUndo','#gResign'].forEach(q=>$(q).disabled=st||!!GM.over)}
+function gNewBtn(){const st=!!GM.setup,ov=!st&&!!GM.over;$('#gNew').innerHTML=st?'<span class="tl">'+tr('Start game')+'</span><span class="ts">'+tr('play|Start')+'</span>':ov?'<span class="tl">'+tr('Play again')+'</span><span class="ts">'+tr('Again')+'</span>':'<span class="tl">'+tr('New game')+'</span><span class="ts">'+tr('New')+'</span>';
+  $('#gNew').setAttribute('aria-label',tr(st?'Start game':ov?'Play again':'New game'));['#gHint','#gUndo','#gResign'].forEach(q=>$(q).disabled=st||!!GM.over)}
 function gSetup(){ // choose side, strength and start before the clock of a game begins: nothing counts until you press Start game
   const from=$('#gFrom').value,path=from==='qg'?['d2d4','d7d5','c2c4']:from==='here'?(GM.herePath||[]):[];
   GM={setup:true,herePath:GM.herePath,gen:(GM.gen||0)+1,path:null,pos:[new Pos()],sans:[],me:S.side,over:null};
@@ -980,7 +987,7 @@ $('#gPgn').onclick=async()=>{const res=(GM.over||'*').split(' ')[0].replace('½-
   const tags=[['Event',"Queen's Gambit Trainer"],['Date',`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`],['White',GM.me==='w'?tr('You'):'Stockfish '+lvT(S.level)],['Black',GM.me==='b'?tr('You'):'Stockfish '+lvT(S.level)],['Result',res]];
   const pgn=tags.map(([k,v])=>`[${k} "${v}"]`).join('\n')+'\n\n'+lineText(GM.path)+' '+res+'\n';
   try{await navigator.clipboard.writeText(pgn);$('#gPgn').textContent=tr('Copied')}catch(e){prompt(tr('Copy the PGN:'),pgn)}setTimeout(()=>$('#gPgn').textContent=tr('Copy PGN'),1500)};
-$('#gNew').onclick=()=>{if(GM.setup){gStart();return}if(gActive()&&!confirm(tr('Abandon this game and start a new one? It counts as a loss.')))return;if(gActive()){S.rec.l++;save()}S.game=null;save();gSetup()};
+$('#gNew').onclick=()=>{if(GM.setup){gStart();return}if(GM.over){gSetup();gStart();return}if(gActive()&&!confirm(tr('Abandon this game and start a new one? It counts as a loss.')))return;if(gActive()){S.rec.l++;save()}S.game=null;save();gSetup()};
 $('#gResign').onclick=()=>{if(!GM.setup&&!GM.over&&confirm(tr('Resign this game?')))gFinish((GM.me==='w'?'0-1':'1-0')+' resignation')};
 $('#gUndo').onclick=()=>{ // back to your previous turn
   if(GM.setup||GM.over||GM.think||GM.sans.length<=GM.startPly)return;
@@ -1186,7 +1193,7 @@ async function sbInit(){
 sbInit();
 
 // ---------- what's new ----------
-const NEWS=[{"id": "2026-12-18d", "date": "2026-12-18", "en": ["<b>Mis-tap? Undo.</b> If a wrong drill move was a slip of the finger, undo it so it doesn't count as a miss.", "The home screen shows how many positions you've practised today.", "Drill lines now go up to 13 moves deep, to match the deeper data."], "es": ["<b>¿Toque erróneo? Deshacer.</b> Si una jugada equivocada en la práctica fue un error del dedo, deshazla para que no cuente como fallo.", "La pantalla de inicio muestra cuántas posiciones has practicado hoy.", "Las líneas de práctica llegan ahora hasta 13 jugadas, como los datos más profundos."]}, {"id": "2026-12-18c", "date": "2026-12-18", "en": ["<b>Deeper opening lines.</b> The main lines now run to move 9–13 instead of about move 5: 4,583 master positions in all, 1,892 to learn as White.", "Lines you already practised are all still there, with your progress."], "es": ["<b>Líneas de apertura más profundas.</b> Las líneas principales llegan ahora hasta la jugada 9–13 en lugar de la 5: 4.583 posiciones de maestros en total, 1.892 para aprender con blancas.", "Las líneas que ya practicaste siguen ahí, con tu progreso."]}, {"id": "2026-12-18b", "date": "2026-12-18", "en": ["<b>My games is clearer.</b> A results card explains what leaving the book means, with buttons to practise those positions as White or as Black, one at a time.", "The home screen now shows positions due for your other colour.", "<b>Master games start in guess mode.</b> Tap Show the moves to see the game.", "Works in older phone browsers, and shows a message instead of a dead page if something goes wrong."], "es": ["<b>Mis partidas es más claro.</b> Una tarjeta explica qué significa salir del libro, con botones para practicar esas posiciones con blancas o con negras, una a una.", "La pantalla de inicio muestra las posiciones pendientes de tu otro color.", "<b>Las partidas de maestros empiezan en modo adivinar.</b> Toca Ver las jugadas para ver la partida.", "Funciona en navegadores de móvil más antiguos y muestra un aviso en lugar de una página sin respuesta si algo falla."]}, {"id": "2026-12-18a", "date": "2026-12-18", "en": ["<b>Sign in to sync</b> your progress between phone and computer (top right of the home screen).", "<b>My games:</b> fetch your Lichess and Chess.com games and see where you left the master book.", "Install it on a computer, with shortcuts to Drill, Play, Explore and My games.", "Spanish, and a setup step before each game against Stockfish."], "es": ["<b>Inicia sesión para sincronizar</b> tu progreso entre el móvil y el ordenador (arriba a la derecha en el inicio).", "<b>Mis partidas:</b> trae tus partidas de Lichess y Chess.com y mira dónde saliste del libro de los maestros.", "Instálala en el ordenador, con accesos directos a Practicar, Jugar, Explorar y Mis partidas.", "Español, y un paso de preparación antes de cada partida contra Stockfish."]}];
+const NEWS=[{"id": "2026-12-18e", "date": "2026-12-18", "en": ["<b>Explore shows your drill.</b> A ✓ marks the moves your drill accepts, and a line under the moves says whether you've learned the position.", "<b>Analyse on Lichess</b> opens the current Explore position on Lichess's analysis board.", "<b>Play again</b> after a game against Stockfish starts a new one with the same side, strength and start."], "es": ["<b>Explorar muestra tu práctica.</b> Un ✓ marca las jugadas que acepta tu práctica, y una línea bajo las jugadas dice si ya aprendiste la posición.", "<b>Analizar en Lichess</b> abre la posición de Explorar en el tablero de análisis de Lichess.", "<b>Jugar otra vez</b> tras una partida contra Stockfish empieza otra con el mismo color, fuerza e inicio."]}, {"id": "2026-12-18d", "date": "2026-12-18", "en": ["<b>Mis-tap? Undo.</b> If a wrong drill move was a slip of the finger, undo it so it doesn't count as a miss.", "The home screen shows how many positions you've practised today.", "Drill lines now go up to 13 moves deep, to match the deeper data."], "es": ["<b>¿Toque erróneo? Deshacer.</b> Si una jugada equivocada en la práctica fue un error del dedo, deshazla para que no cuente como fallo.", "La pantalla de inicio muestra cuántas posiciones has practicado hoy.", "Las líneas de práctica llegan ahora hasta 13 jugadas, como los datos más profundos."]}, {"id": "2026-12-18c", "date": "2026-12-18", "en": ["<b>Deeper opening lines.</b> The main lines now run to move 9–13 instead of about move 5: 4,583 master positions in all, 1,892 to learn as White.", "Lines you already practised are all still there, with your progress."], "es": ["<b>Líneas de apertura más profundas.</b> Las líneas principales llegan ahora hasta la jugada 9–13 en lugar de la 5: 4.583 posiciones de maestros en total, 1.892 para aprender con blancas.", "Las líneas que ya practicaste siguen ahí, con tu progreso."]}, {"id": "2026-12-18b", "date": "2026-12-18", "en": ["<b>My games is clearer.</b> A results card explains what leaving the book means, with buttons to practise those positions as White or as Black, one at a time.", "The home screen now shows positions due for your other colour.", "<b>Master games start in guess mode.</b> Tap Show the moves to see the game.", "Works in older phone browsers, and shows a message instead of a dead page if something goes wrong."], "es": ["<b>Mis partidas es más claro.</b> Una tarjeta explica qué significa salir del libro, con botones para practicar esas posiciones con blancas o con negras, una a una.", "La pantalla de inicio muestra las posiciones pendientes de tu otro color.", "<b>Las partidas de maestros empiezan en modo adivinar.</b> Toca Ver las jugadas para ver la partida.", "Funciona en navegadores de móvil más antiguos y muestra un aviso en lugar de una página sin respuesta si algo falla."]}, {"id": "2026-12-18a", "date": "2026-12-18", "en": ["<b>Sign in to sync</b> your progress between phone and computer (top right of the home screen).", "<b>My games:</b> fetch your Lichess and Chess.com games and see where you left the master book.", "Install it on a computer, with shortcuts to Drill, Play, Explore and My games.", "Spanish, and a setup step before each game against Stockfish."], "es": ["<b>Inicia sesión para sincronizar</b> tu progreso entre el móvil y el ordenador (arriba a la derecha en el inicio).", "<b>Mis partidas:</b> trae tus partidas de Lichess y Chess.com y mira dónde saliste del libro de los maestros.", "Instálala en el ordenador, con accesos directos a Practicar, Jugar, Explorar y Mis partidas.", "Español, y un paso de preparación antes de cada partida contra Stockfish."]}];
 function newsShow(){const L=LANG==='es'?'es':'en';
   $('#newsBody').innerHTML=NEWS.map(n=>'<h3>'+new Date(n.date+'T12:00').toLocaleDateString(LANG,{day:'numeric',month:'long',year:'numeric'})+'</h3><ul>'+n[L].map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('');
   $('#newsBack').hidden=false;$('#newsOk').focus();S.newsSeen=NEWS[0].id;saveLocal()}

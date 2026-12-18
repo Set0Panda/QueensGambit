@@ -241,6 +241,9 @@ const ES={
 "Fetch new games":"Buscar partidas nuevas",
 "What's new":"Novedades","Recent changes to the app.":"Cambios recientes en la app.","Got it":"Entendido",
 "Mis-tap? Undo":"¿Toque erróneo? Deshacer","Undone. Your move as {0}.":"Deshecho. Te toca con {0}.","✓ {0} today":"✓ {0} hoy",
+"Analyse on Lichess ↗":"Analizar en Lichess ↗","Your drill: not practised yet":"Tu práctica: aún sin practicar","Your drill: learned ✓":"Tu práctica: aprendida ✓",
+"Your drill: due for review":"Tu práctica: pendiente de repaso","Your drill: practised {0}×, {1} right":"Tu práctica: {0} veces, {1} bien","Accepted in your drill":"Aceptada en tu práctica",
+"Play again":"Jugar otra vez","Again":"Otra",
 // lessons
 "Why 2.c4?":"¿Por qué 2.c4?",
 "White offers the c-pawn to pull Black's d-pawn away from the centre. If Black takes, White's e- and d-pawns can take over the middle of the board.":"Las Blancas ofrecen el peón c para alejar del centro el peón d de las Negras. Si las Negras capturan, los peones e y d de las Blancas pueden adueñarse del centro del tablero.",
