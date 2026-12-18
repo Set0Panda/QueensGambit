@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.7">
+<meta name="build" content="2026-12-18.8">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -178,6 +178,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
 
 /* phone fit */
 .brand{display:contents}
+.ib.lng{width:auto;padding:0 14px 0 11px;gap:7px;display:flex;border-radius:999px;font:700 14px/1 Inter,sans-serif}
 body.home .app{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #offTxt:not(:empty)+.cred::before{content:" · "}
 .ts{display:none}
@@ -233,7 +234,7 @@ details.note[open] summary{margin-bottom:4px}
 
   <!-- HOME -->
   <section id="home">
-    <div class="topbar"><div class="grp"><button class="ib" id="hSound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="ib" id="hSet" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><div class="grp"><button class="ib" id="hInstall" aria-label="Install app" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></button></div></div>
+    <div class="topbar"><div class="grp"><button class="ib" id="hSound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="ib" id="hSet" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><div class="grp"><button class="ib" id="hInstall" aria-label="Install app" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></button><button class="ib lng" id="hLang"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span id="hLangTxt"></span></button></div></div>
     <div class="hm">
       <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><clipPath id="lgc"><rect width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#lgc)"><rect x="0" y="0" width="30" height="30" fill="#efe6cf"/><rect x="0" y="30" width="30" height="30" fill="#78a06f"/><rect x="0" y="60" width="30" height="30" fill="#efe6cf"/><rect x="0" y="90" width="30" height="30" fill="#78a06f"/><rect x="30" y="0" width="30" height="30" fill="#78a06f"/><rect x="30" y="30" width="30" height="30" fill="#efe6cf"/><rect x="30" y="60" width="30" height="30" fill="#78a06f"/><rect x="30" y="90" width="30" height="30" fill="#efe6cf"/><rect x="60" y="0" width="30" height="30" fill="#efe6cf"/><rect x="60" y="30" width="30" height="30" fill="#78a06f"/><rect x="60" y="60" width="30" height="30" fill="#efe6cf"/><rect x="60" y="90" width="30" height="30" fill="#78a06f"/><rect x="90" y="0" width="30" height="30" fill="#78a06f"/><rect x="90" y="30" width="30" height="30" fill="#efe6cf"/><rect x="90" y="60" width="30" height="30" fill="#78a06f"/><rect x="90" y="90" width="30" height="30" fill="#efe6cf"/><g transform="translate(20 18) scale(.8)"><path d="M31 71c1 3-1 4-4 6h46c-3-2-5-3-4-6z" fill="#fff7e0" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"/><path d="M22 36L33 62L36 32L45 59L50 28L55 59L64 32L67 62L78 36L71 71H29z" fill="#fff7e0" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"/><g fill="#f2b632" stroke="#1d1a16" stroke-width="3"><circle cx="22" cy="33" r="5"/><circle cx="36" cy="29" r="5"/><circle cx="50" cy="25" r="5"/><circle cx="64" cy="29" r="5"/><circle cx="78" cy="33" r="5"/></g></g><path d="M45 105 L75 75" stroke="#ff5a36" stroke-width="6" stroke-linecap="round" opacity=".0"/></g></svg></div>
       <h1 class="ttl"><span>Queen's</span><b>Gambit</b></h1></div>
@@ -963,6 +964,7 @@ function renderSettings(){
   document.body.classList.toggle('nocoords',!S.coords);
   document.querySelectorAll('#setLang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
 }
+{const o=LANG==='es'?'en':'es';$('#hLangTxt').textContent=o==='es'?'Español':'English';$('#hLang').setAttribute('aria-label',o==='es'?'Cambiar a español':'Switch to English');$('#hLang').onclick=()=>{S.lang=o;save();location.reload()}}
 document.querySelectorAll('#setLang button').forEach(b=>b.onclick=()=>{if(b.dataset.l===LANG)return;S.lang=b.dataset.l;save();location.reload()});
 $('#setSound').onclick=()=>{S.sound=!S.sound;save();renderSettings();if(S.sound)snd('move')};
 $('#setCoords').onclick=()=>{S.coords=!S.coords;save();renderSettings()};

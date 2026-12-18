@@ -19,7 +19,7 @@ Moves slide on the board. The drill has Retry line, a list of your trickiest pos
 
 **Play Stockfish** opens on a setup step: choose your side, the strength and where to start, then press Start game. Starting over before you have made a move never counts as a loss.
 
-**Languages:** English and Spanish (`js/es.js`). Spanish is picked automatically when the device is set to Spanish, or in Settings › Language · Idioma. Spanish shows moves with Spanish piece letters (C, A, T, D, R) and translates opening names.
+**Languages:** English and Spanish (`js/es.js`). Spanish is picked automatically when the device is set to Spanish, with the English / Español button at the top right of the home screen, or in Settings › Language · Idioma. Spanish shows moves with Spanish piece letters (C, A, T, D, R) and translates opening names.
 
 **Phones:** every screen fits without scrolling the page. Board screens keep the board in place and scroll only the panel below it, buttons use short labels (Undo, Eval, Best…), and line and lesson chips swipe sideways.
 
