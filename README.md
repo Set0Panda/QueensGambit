@@ -15,6 +15,10 @@ A free, offline-capable web app for mastering the Queen's Gambit (1.d4 d5 2.c4),
 
 The home screen shows what to do next (start, review the positions due, or drill), your streak and learned count, a game to continue, and your side (tap to switch). Settings: sound and vibration, coordinates, the evaluation bar, backing progress up to a file and loading it on another device, and reset. Pieces can be tapped or dragged; a pawn reaching the last rank asks which piece to promote to. Keyboard: ← → step through moves, Enter for the next drill line, H for a hint, Esc to go back.
 
+Moves slide on the board. The drill has Retry line, a list of your trickiest positions, and Drill from here in Explore. Playing Stockfish: a Hint button, the opening name as you play, and Copy PGN after the game. Lessons have Play from here.
+
+**Offline:** after the first visit everything (positions, games, lessons and Stockfish) is saved on the device, and the whole app works with no connection; the home screen says "Ready to play offline".
+
 Progress is saved in the browser (`localStorage`, key `qg1`). After one online visit the app works offline (`sw.js`).
 
 ## Data

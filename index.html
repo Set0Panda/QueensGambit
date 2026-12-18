@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.4">
+<meta name="build" content="2026-12-18.5">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -214,7 +214,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
         <button class="tile sm" id="tGames"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><b>Master games</b><em id="gamesStat"></em></button>
         <button class="tile sm" id="tPlans"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Plans &amp; traps</b><em id="plansStat"></em></button>
       </div>
-      <p class="foot">Lichess masters database and Stockfish 19 · progress saved on this device</p>
+      <p class="foot"><span id="offTxt"></span>Lichess masters database and Stockfish 19 · progress saved on this device</p>
     </div>
   </section>
 
@@ -236,7 +236,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
   <section id="explore" hidden>
     <div class="split">
       <div><div class="bwrap"><div class="evbar" id="xEvbar"><i></i></div><div class="boardbox"><div class="board" id="xBoard"></div><svg class="arrows" id="xArrows" viewBox="0 0 8 8"></svg></div></div>
-        <div class="navrow"><button class="ghost" id="xStart" title="Start">⏮</button><button class="ghost" id="xBack" title="Back (←)">‹</button><button class="ghost" id="xFwd" title="Main move (→)">›</button><span class="sp"></span><button class="ghost" id="xFlip">Flip</button><button class="ghost" id="xBestT">Show best move</button><button class="ghost" id="xPlay">Play from here</button></div>
+        <div class="navrow"><button class="ghost" id="xStart" title="Start">⏮</button><button class="ghost" id="xBack" title="Back (←)">‹</button><button class="ghost" id="xFwd" title="Main move (→)">›</button><span class="sp"></span><button class="ghost" id="xFlip">Flip</button><button class="ghost" id="xBestT">Show best move</button><button class="ghost" id="xPlay">Play from here</button><button class="ghost" id="xDrill">Drill from here</button></div>
       </div>
       <div class="panel">
         <select id="xJump" style="float:right;max-width:46%" aria-label="Jump to a line"><option value="">Jump to a line…</option></select><h2 id="xName">Queen's Gambit</h2><div class="sub" id="xEco"></div>
@@ -255,12 +255,13 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
   <section id="drill" hidden>
     <div class="split">
       <div><div class="bwrap"><div class="evbar" id="dEvbar"><i></i></div><div class="boardbox"><div class="board" id="dBoard"></div><svg class="arrows" id="dArrows" viewBox="0 0 8 8"></svg></div></div>
-        <div class="navrow"><button class="ghost" id="dHint">Hint</button><button class="ghost" id="dShow">Show the move</button><span class="sp"></span><button class="big" id="dNext">Next line</button></div>
+        <div class="navrow"><button class="ghost" id="dHint">Hint</button><button class="ghost" id="dShow">Show the move</button><span class="sp"></span><button class="ghost" id="dRetry">Retry line</button><button class="big" id="dNext">Next line</button></div>
       </div>
       <div class="panel">
         <h2 id="dName">Drill</h2><div class="sub" id="dLine"></div>
         <div class="chips" id="dChips"></div>
         <div class="fb info" id="dFb">Play your moves. The trainer plays the other side the way masters do, more often into lines you need to practise.</div>
+        <div id="dTricky"></div>
         <div class="stat"><span>This session <b id="dSess">0/0</b></span><span>Learned <b id="dLearned">0</b> of <b id="dTotal">0</b> positions</span><span>Due now <b id="dDue">0</b></span></div>
         <p class="note">A move counts as right if masters often play it (8% or more of games, or the most played move) and Stockfish doesn't think it loses ground (no more than 0.5 pawns worse than the best book move). Positions you miss come back in the next lines; ones you know come back after 1, 3, 7, 16 and then 35 days.</p>
       </div>
@@ -297,7 +298,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
   <section id="play" hidden>
     <div class="split">
       <div><div class="bwrap"><div class="evbar" id="gEvbar"><i></i></div><div class="boardbox"><div class="board" id="gBoard"></div><svg class="arrows" id="gArrows" viewBox="0 0 8 8"></svg></div></div>
-        <div class="navrow"><button class="ghost" id="gUndo">Take back</button><button class="ghost" id="gResign">Resign</button><span class="sp"></span><button class="ghost" id="gEvalT">Show evaluation</button><button class="big" id="gNew">New game</button></div>
+        <div class="navrow"><button class="ghost" id="gHint">Hint</button><button class="ghost" id="gUndo">Take back</button><button class="ghost" id="gResign">Resign</button><span class="sp"></span><button class="ghost" id="gEvalT">Show evaluation</button><button class="big" id="gNew">New game</button></div>
       </div>
       <div class="panel">
         <h2 id="gTitle">Play Stockfish</h2><div class="sub" id="gSub"></div>
@@ -305,7 +306,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
         <div class="fb info" id="gFb">You play the side chosen at the top right. Tap a piece, then its square.</div>
         <div class="moves" id="gMoves"></div>
         <div id="gReview" hidden>
-          <h3 style="margin:14px 0 4px;font-size:15px">Review</h3>
+          <h3 style="margin:14px 0 4px;font-size:15px">Review <button class="ghost" id="gPgn" style="float:right;padding:4px 10px;font-size:13px">Copy PGN</button></h3>
           <div class="stat" id="gRevStat"></div>
           <svg class="graph" id="gGraph" viewBox="0 0 400 80" preserveAspectRatio="none"></svg>
           <div class="glist" id="gRevList"></div>
@@ -319,7 +320,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
   <section id="plans" hidden>
     <div class="split">
       <div><div class="bwrap"><div class="evbar" id="pEvbar"><i></i></div><div class="boardbox"><div class="board" id="pBoard"></div><svg class="arrows" id="pArrows" viewBox="0 0 8 8"></svg></div></div>
-        <div class="navrow"><button class="ghost" id="pStart">⏮</button><button class="ghost" id="pBack">‹</button><button class="ghost" id="pFwd">›</button><button class="ghost" id="pEnd">⏭</button><span class="sp"></span><button class="ghost" id="pExplore">Open in Explore</button></div>
+        <div class="navrow"><button class="ghost" id="pStart">⏮</button><button class="ghost" id="pBack">‹</button><button class="ghost" id="pFwd">›</button><button class="ghost" id="pEnd">⏭</button><span class="sp"></span><button class="ghost" id="pExplore">Open in Explore</button><button class="ghost" id="pPlay">Play from here</button></div>
       </div>
       <div class="panel lesson">
         <div class="chips" id="pChips"></div>
@@ -414,7 +415,13 @@ function Board(id,arrId,opts){
     arr.innerHTML=list.map(([u,col])=>{const[x1,y1]=c(sq(u.slice(0,2))),[x2,y2]=c(sq(u.slice(2,4)));const k=.18,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
       return `<line x1="${x1}" y1="${y1}" x2="${x2-dx/L*k}" y2="${y2-dy/L*k}" stroke="${({g:'#3fbf6a',r:'#ff6b4a',b:'#4aa3ff'})[col]}" stroke-width=".16" stroke-linecap="round" opacity=".85" marker-end="url(#ah${({g:'G',r:'R',b:'B'})[col]})"/>`}).join('');
   }
-  return{set(p,o={}){pos=p;lm=o.lm?[sq(o.lm.slice(0,2)),sq(o.lm.slice(2,4))]:null;marks=o.marks||{};selSq=null;draw();arrows(o.arrows||[])},
+  function animate(prev,u){ // slide the piece that just moved, if this position follows the last one by that move
+    try{const m=prev&&prev.uciMove(u);if(!m||prev.push(m).key()!==pos.key()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      const vOf=i=>sqs.findIndex((_,v)=>idx(v)===i),a=sqs[vOf(m[0])].getBoundingClientRect(),bEl=sqs[vOf(m[1])],b=bEl.getBoundingClientRect(),pc=bEl.querySelector('.pc');if(!pc)return;
+      pc.style.transition='none';pc.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px)`;pc.style.position='relative';pc.style.zIndex=4;pc.getBoundingClientRect();
+      pc.style.transition='transform .16s ease-out';pc.style.transform='';setTimeout(()=>{pc.style.zIndex=''},200)}catch(e){}
+  }
+  return{set(p,o={}){const prev=pos;pos=p;lm=o.lm?[sq(o.lm.slice(0,2)),sq(o.lm.slice(2,4))]:null;marks=o.marks||{};selSq=null;draw();arrows(o.arrows||[]);if(o.lm&&prev!==p&&!o.noAnim)animate(prev,o.lm)},
     flip(v){flip=v;draw()},get flipped(){return flip},enable(v){enabled=v;if(!v){selSq=null;draw()}},arrows,redraw:draw};
 }
 
@@ -519,9 +526,9 @@ function dChips(){
   $('#dChips').innerHTML=pts.map((p,i)=>`<button class="chip${(S.drillFrom||null)===p.k?' on':''}" data-i="${i}">${esc(p.label)}</button>`).join('');
   $('#dChips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.drillFrom=pts[+b.dataset.i].k;save();dChips();newLine()});
 }
-function newLine(){
+function newLine(fromKey,replay){
   needMemo.clear();
-  const gk=gambitKey();D={startKey:S.drillFrom&&T[S.drillFrom]?S.drillFrom:gk,path:[],tries:0,missed:false,sess:D.sess||[0,0],done:false};
+  const gk=gambitKey();D={replay:replay||null,oppSeq:[],startKey:fromKey&&T[fromKey]?fromKey:S.drillFrom&&T[S.drillFrom]?S.drillFrom:gk,path:[],tries:0,missed:false,sess:D.sess||[0,0],done:false};
   // replay the moves from the start position to the chosen line
   D.pos=new Pos();D.path=pathTo(D.startKey)||['d2d4','d7d5','c2c4'];for(const u of D.path)D.pos=D.pos.playUci(u);
   D.key=D.pos.key();db.flip(S.side==='b');dStats();dStep();
@@ -540,9 +547,10 @@ function dStep(){
   const ends=myTurn(k)?!goodMoves(k).length:!oppMoves(k).length;
   if(ends||D.path.length>=24){D.done=true;db.enable(false);fb('info',`<b>End of the line.</b> ${D.path.length>=24?'Twelve moves deep: that\'s the end of the drilled repertoire here.':n&&n.moves.some(m=>m.n>=25)?'That\'s as deep as the trainer\'s data goes in this line; Explore and Play Stockfish can take you further.':'Masters scatter here, so this is where book knowledge ends and plans take over.'}${n&&n.ev?' Stockfish: '+evStr(n.ev)+'.':''} Press <b>Next line</b>.`);dStats();return}
   if(myTurn(k)){db.enable(true);D.tries=0;D.missed=false;if(!D.path.length||!D.fbKeep)fb('info',`Your move as ${S.side==='w'?'White':'Black'}.`);D.fbKeep=false}
-  else{db.enable(false);setTimeout(()=>{if(D.key!==k)return;const m=pickOpp(k);D.fbKeep=true;advance(m.u)},450)}
+  else{db.enable(false);setTimeout(()=>{if(D.key!==k)return;const m=pickOpp(k);D.oppSeq[D.path.length]=m.u;D.fbKeep=true;advance(m.u)},450)}
 }
 function pickOpp(k){
+  const rp=D.replay&&D.replay[D.path.length];if(rp){const m=oppMoves(k).find(m=>m.u===rp);if(m)return m}
   const ms=oppMoves(k),ws=ms.map(m=>m.n*(0.35+need(m.to,8)));let r=Math.random()*ws.reduce((a,b)=>a+b,0);
   for(let i=0;i<ms.length;i++){r-=ws[i];if(r<=0)return ms[i]}return ms[0];
 }
@@ -575,7 +583,7 @@ function lineText(path){let q=new Pos(),s='';path.forEach((u,i)=>{const m=q.uciM
 function dStats(){
   const tg=D.startKey?drillTargets():[];const now=Date.now();
   const learned=tg.filter(k=>card(k)&&card(k).b>=2).length,due=tg.filter(k=>card(k)&&card(k).due<=now).length;
-  $('#dLearned').textContent=learned;$('#dTotal').textContent=tg.length;$('#dDue').textContent=due;$('#dSess').textContent=`${D.sess[0]}/${D.sess[1]}`;
+  dTricky();$('#dLearned').textContent=learned;$('#dTotal').textContent=tg.length;$('#dDue').textContent=due;$('#dSess').textContent=`${D.sess[0]}/${D.sess[1]}`;
 }
 $('#dHint').onclick=()=>{if(D.done||!myTurn(D.key))return;const g=goodMoves(D.key);if(!g.length)return;D.tries=Math.max(D.tries,1);
   if(!D.missed){grade(D.key,false);D.missed=true;D.sess[1]++}
@@ -583,7 +591,13 @@ $('#dHint').onclick=()=>{if(D.done||!myTurn(D.key))return;const g=goodMoves(D.ke
 $('#dShow').onclick=()=>{if(D.done||!myTurn(D.key))return;const g=goodMoves(D.key);if(!g.length)return;
   if(!D.missed){grade(D.key,false);D.missed=true;D.sess[1]++}D.tries=Math.max(D.tries,1);
   fb('bad',`Masters play <b>${esc(g.map(m=>m.s).join(' or '))}</b> here. Play it on the board.`);db.set(D.pos,{lm:D.path[D.path.length-1],arrows:g.map(m=>[m.u,'g'])});dStats()};
-$('#dNext').onclick=newLine;
+$('#dNext').onclick=()=>newLine();
+$('#dRetry').onclick=()=>newLine(D.startKey,D.oppSeq.slice());
+function dTricky(){ // the positions you miss most, as White or Black
+  const rows=Object.entries(S.cards).filter(([k,c])=>T[k]&&myTurn(k)&&c.n-c.ok>0).sort((a,b)=>(b[1].n-b[1].ok)-(a[1].n-a[1].ok)||a[1].b-b[1].b).slice(0,4);
+  $('#dTricky').innerHTML=rows.length?'<div class="sub" style="margin:6px 0 4px">Your trickiest positions</div><div class="chips">'+rows.map(([k,c])=>{const p=pathTo(k);return `<button class="chip" data-k="${esc(k)}" title="${esc(p?lineText(p):'')}">${esc(p?lineText(p).split(' ').slice(-2).join(' '):'?')} · missed ${c.n-c.ok}</button>`}).join('')+'</div>':'';
+  $('#dTricky').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.k,p=pathTo(k);if(!p)return;newLine(gambitKey());D.path=p;D.pos=new Pos();for(const u of p)D.pos=D.pos.playUci(u);D.key=D.pos.key();dStep()});
+}
 $('#tDrill').onclick=()=>{show('drill');D.sess=D.sess||[0,0];dChips();newLine()};
 
 // ---------- master games ----------
@@ -688,6 +702,7 @@ function pAt(i){if(i===P.i+1&&P.i<P.moves.length)sndFor(P.pos[P.i],P.moves[P.i])
   $('#pExplore').disabled=!n;
 }
 $('#pStart').onclick=()=>pAt(0);$('#pBack').onclick=()=>pAt(P.i-1);$('#pFwd').onclick=()=>pAt(P.i+1);$('#pEnd').onclick=()=>pAt(P.moves.length);
+$('#pPlay').onclick=()=>{const path=P.moves.slice(0,P.i);GM.herePath=path;$('#gFromHere').hidden=false;$('#gFrom').value='here';show('play');ENG.start();gStart(path)};
 $('#pExplore').onclick=()=>{show('explore');xb.flip(S.side==='b');xGo(P.moves.slice(0,P.i))};
 $('#tPlans').onclick=()=>{show('plans');pOpen(P.l)};
 
@@ -735,6 +750,8 @@ function gStart(path,startPly){
 }
 const gCur=()=>GM.pos[GM.pos.length-1];
 function gDraw(arrows){
+  let nm='';for(const p of GM.pos){const t=T[p.key()];if(t&&t.name)nm=t.name}
+  $('#gSub').textContent=`You: ${GM.me==='w'?'White':'Black'} · Stockfish: ${LEVELS[S.level].t}`+(nm?` · ${nm}`:'');
   const p=gCur();gb.set(p,{lm:GM.path[GM.path.length-1],arrows:arrows||[]});gb.enable(!GM.over&&!GM.think&&p.turn===GM.me);
   $('#gMoves').innerHTML=GM.sans.map((s,j)=>(j%2===0?`<span class="n">${j/2+1}.</span>`:'')+`<button data-i="${j+1}" ${GM.over?'':'disabled'} class="${j===(GM.view??GM.sans.length)-1?'cur':''}">${esc(s)}</button>`).join('');
   if(GM.over)$('#gMoves').querySelectorAll('button').forEach(b=>b.onclick=()=>gView(+b.dataset.i));
@@ -816,6 +833,13 @@ async function gReview(){
   svg.innerHTML=`<polygon points="0,40 ${ev.map((e,i)=>`${i/(n-1||1)*400},${y(e)}`).join(' ')} 400,40" fill="#f2efe6" opacity=".85"/><line x1="0" y1="40" x2="400" y2="40" stroke="#3a5747"/>`;
   $('#gRevList').querySelectorAll('.grow').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;gb.set(GM.pos[i],{lm:i?GM.path[i-1]:null,arrows:[[GM.path[i],'r']].concat(ev[i].best?[[ev[i].best,'g']]:[])});setBar($('#gEvbar'),evCp(ev[i]),gb.flipped)});
 }
+$('#gHint').onclick=async()=>{if(GM.over||GM.think||gCur().turn!==GM.me)return;GM.hints=(GM.hints||0)+1;$('#gHint').disabled=true;
+  const g=GM.gen,p=gCur(),r=await ENG.search(p.fen(),{depth:15});$('#gHint').disabled=false;if(g!==GM.gen||p!==gCur()||!r.best)return;
+  gb.set(p,{lm:GM.path[GM.path.length-1],arrows:[[r.best,'g']],noAnim:true});gb.enable(true);fbG('info',`Hint: Stockfish likes <b>${esc(p.san(p.uciMove(r.best)))}</b> (${evStr(r)}).`)};
+$('#gPgn').onclick=async()=>{const res=(GM.over||'*').split(' ')[0].replace('½-½','1/2-1/2'),d=new Date();
+  const tags=[['Event',"Queen's Gambit Trainer"],['Date',`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`],['White',GM.me==='w'?'You':'Stockfish '+LEVELS[S.level].t],['Black',GM.me==='b'?'You':'Stockfish '+LEVELS[S.level].t],['Result',res]];
+  const pgn=tags.map(([k,v])=>`[${k} "${v}"]`).join('\n')+'\n\n'+lineText(GM.path)+' '+res+'\n';
+  try{await navigator.clipboard.writeText(pgn);$('#gPgn').textContent='Copied'}catch(e){prompt('Copy the PGN:',pgn)}setTimeout(()=>$('#gPgn').textContent='Copy PGN',1500)};
 $('#gNew').onclick=()=>{if(gActive()&&!confirm('Abandon this game and start a new one? It counts as a loss.'))return;if(gActive()){S.rec.l++;save()}gStart()};
 $('#gResign').onclick=()=>{if(!GM.over&&confirm('Resign this game?'))gFinish((GM.me==='w'?'0-1':'1-0')+' resignation')};
 $('#gUndo').onclick=()=>{ // back to your previous turn
@@ -825,6 +849,7 @@ $('#gUndo').onclick=()=>{ // back to your previous turn
 $('#gEvalT').onclick=()=>{S.showEval=!S.showEval;save();if(!S.showEval){evalGen++;$('#gTitle').textContent='Play Stockfish'}gDraw()};
 $('#tPlay').onclick=()=>{show('play');ENG.start();if(S.game&&!GM.path)return gResume();if(!GM.path)gStart()};
 function gResume(){const g=S.game;if(g.me!==S.side)setSide(g.me);S.level=g.level;try{gStart(g.path,g.startPly);fbG('info','Game resumed. '+(gCur().turn===GM.me?'Your move.':''))}catch(e){S.game=null;save();gStart()}}
+$('#xDrill').onclick=()=>{const k=xKey();if(!T[k]){alert('Drilling works inside the masters book; go back to a position with master moves.');return}S.drillFrom=k;save();show('drill');D.sess=D.sess||[0,0];dChips();newLine(k)};
 $('#xPlay').onclick=()=>{GM.herePath=X.path.slice();$('#gFromHere').hidden=false;$('#gFrom').value='here';show('play');ENG.start();gStart(X.path.slice())};
 
 // keyboard: arrows step through Explore, games and lessons
@@ -859,7 +884,9 @@ function renderHome(){
   const g=S.game;$('#hResume').hidden=!(g&&g.path.length>g.startPly);
   if(g)$('#hResumeTxt').textContent=`${g.me==='w'?'White':'Black'} vs Stockfish ${LEVELS[g.level].t.replace(/ \(.*/,'')} · …${lineText(g.path).split(' ').slice(-3).join(' ')}`;
   $('#hSound').innerHTML=S.sound?ICON_SOUND:ICON_MUTE;
+  $('#offTxt').textContent=!navigator.onLine?'Offline · everything still works · ':navigator.serviceWorker?.controller?'Ready to play offline · ':'';
 }
+window.addEventListener('online',renderHome);window.addEventListener('offline',renderHome);
 const ICON_SOUND=$('#hSound').innerHTML,ICON_MUTE=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>`;
 $('#hGo').onclick=()=>{S.drillFrom=null;save();$('#tDrill').click()};
 $('#hSwap').onclick=()=>setSide(S.side==='w'?'b':'w');
