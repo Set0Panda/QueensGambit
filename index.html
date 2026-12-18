@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.26">
+<meta name="build" content="2026-12-18.27">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -431,9 +431,9 @@ d.textContent=(/^es/i.test(navigator.language||'')?'La app no pudo arrancar en e
 window.addEventListener('error',function(e){if(!window.QG_OK&&e.message)window.QG_ERR(e.message)});
 window.addEventListener('load',function(){setTimeout(function(){if(!window.QG_OK)window.QG_ERR('startup did not finish')},4000)});
 </script>
-<script src="config.js?b=2026-12-18.26"></script>
+<script src="config.js?b=2026-12-18.27"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.26"></script>
+<script src="js/es.js?b=2026-12-18.27"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -959,7 +959,7 @@ function gView(i){ // look at any position of a finished game
 function gFinish(res){
   GM.over=res;gNewBtn();gb.enable(false);const [score,...why]=res.split(' ');
   const won=(score==='1-0'&&GM.me==='w')||(score==='0-1'&&GM.me==='b');
-  snd('end');S.rec[won?'w':score==='½-½'?'d':'l']++;S.game=null;practised();save();
+  if(!/checkmate/.test(res))snd('end');S.rec[won?'w':score==='½-½'?'d':'l']++;S.game=null;practised();save();
   fbG(won?'ok':score.startsWith('½')?'info':'bad',`<b>${tr(score==='½-½'?'Draw':won?'You won':'Stockfish won')}</b> (${esc(tr(why.join(' ')))}). ${tr('Reviewing your moves…')}`);
   gDraw();gReview();
 }
@@ -1197,7 +1197,7 @@ async function sbInit(){
 sbInit();
 
 // ---------- what's new ----------
-const NEWS=[{"id": "2026-12-18e", "date": "2026-12-18", "en": ["<b>Explore shows your drill.</b> A ✓ marks the moves your drill accepts, and a line under the moves says whether you've learned the position.", "<b>Analyse on Lichess</b> opens the current Explore position on Lichess's analysis board.", "<b>Play again</b> after a game against Stockfish starts a new one with the same side, strength and start."], "es": ["<b>Explorar muestra tu práctica.</b> Un ✓ marca las jugadas que acepta tu práctica, y una línea bajo las jugadas dice si ya aprendiste la posición.", "<b>Analizar en Lichess</b> abre la posición de Explorar en el tablero de análisis de Lichess.", "<b>Jugar otra vez</b> tras una partida contra Stockfish empieza otra con el mismo color, fuerza e inicio."]}, {"id": "2026-12-18d", "date": "2026-12-18", "en": ["<b>Mis-tap? Undo.</b> If a wrong drill move was a slip of the finger, undo it so it doesn't count as a miss.", "The home screen shows how many positions you've practised today.", "Drill lines now go up to 13 moves deep, to match the deeper data."], "es": ["<b>¿Toque erróneo? Deshacer.</b> Si una jugada equivocada en la práctica fue un error del dedo, deshazla para que no cuente como fallo.", "La pantalla de inicio muestra cuántas posiciones has practicado hoy.", "Las líneas de práctica llegan ahora hasta 13 jugadas, como los datos más profundos."]}, {"id": "2026-12-18c", "date": "2026-12-18", "en": ["<b>Deeper opening lines.</b> The main lines now run to move 9–13 instead of about move 5: 4,583 master positions in all, 1,892 to learn as White.", "Lines you already practised are all still there, with your progress."], "es": ["<b>Líneas de apertura más profundas.</b> Las líneas principales llegan ahora hasta la jugada 9–13 en lugar de la 5: 4.583 posiciones de maestros en total, 1.892 para aprender con blancas.", "Las líneas que ya practicaste siguen ahí, con tu progreso."]}, {"id": "2026-12-18b", "date": "2026-12-18", "en": ["<b>My games is clearer.</b> A results card explains what leaving the book means, with buttons to practise those positions as White or as Black, one at a time.", "The home screen now shows positions due for your other colour.", "<b>Master games start in guess mode.</b> Tap Show the moves to see the game.", "Works in older phone browsers, and shows a message instead of a dead page if something goes wrong."], "es": ["<b>Mis partidas es más claro.</b> Una tarjeta explica qué significa salir del libro, con botones para practicar esas posiciones con blancas o con negras, una a una.", "La pantalla de inicio muestra las posiciones pendientes de tu otro color.", "<b>Las partidas de maestros empiezan en modo adivinar.</b> Toca Ver las jugadas para ver la partida.", "Funciona en navegadores de móvil más antiguos y muestra un aviso en lugar de una página sin respuesta si algo falla."]}, {"id": "2026-12-18a", "date": "2026-12-18", "en": ["<b>Sign in to sync</b> your progress between phone and computer (top right of the home screen).", "<b>My games:</b> fetch your Lichess and Chess.com games and see where you left the master book.", "Install it on a computer, with shortcuts to Drill, Play, Explore and My games.", "Spanish, and a setup step before each game against Stockfish."], "es": ["<b>Inicia sesión para sincronizar</b> tu progreso entre el móvil y el ordenador (arriba a la derecha en el inicio).", "<b>Mis partidas:</b> trae tus partidas de Lichess y Chess.com y mira dónde saliste del libro de los maestros.", "Instálala en el ordenador, con accesos directos a Practicar, Jugar, Explorar y Mis partidas.", "Español, y un paso de preparación antes de cada partida contra Stockfish."]}];
+const NEWS=[{"id": "2026-12-18f", "date": "2026-12-18", "en": ["<b>New sounds:</b> a wooden click when a piece moves, a heavier one for captures, a double click for castling, a chime for check, and a fanfare for checkmate. Turn sound off with the speaker button."], "es": ["<b>Sonidos nuevos:</b> un golpe de madera al mover una pieza, uno más fuerte al capturar, un doble golpe al enrocar, un aviso para el jaque y una fanfarria para el jaque mate. Desactívalos con el botón del altavoz."]}, {"id": "2026-12-18e", "date": "2026-12-18", "en": ["<b>Explore shows your drill.</b> A ✓ marks the moves your drill accepts, and a line under the moves says whether you've learned the position.", "<b>Analyse on Lichess</b> opens the current Explore position on Lichess's analysis board.", "<b>Play again</b> after a game against Stockfish starts a new one with the same side, strength and start."], "es": ["<b>Explorar muestra tu práctica.</b> Un ✓ marca las jugadas que acepta tu práctica, y una línea bajo las jugadas dice si ya aprendiste la posición.", "<b>Analizar en Lichess</b> abre la posición de Explorar en el tablero de análisis de Lichess.", "<b>Jugar otra vez</b> tras una partida contra Stockfish empieza otra con el mismo color, fuerza e inicio."]}, {"id": "2026-12-18d", "date": "2026-12-18", "en": ["<b>Mis-tap? Undo.</b> If a wrong drill move was a slip of the finger, undo it so it doesn't count as a miss.", "The home screen shows how many positions you've practised today.", "Drill lines now go up to 13 moves deep, to match the deeper data."], "es": ["<b>¿Toque erróneo? Deshacer.</b> Si una jugada equivocada en la práctica fue un error del dedo, deshazla para que no cuente como fallo.", "La pantalla de inicio muestra cuántas posiciones has practicado hoy.", "Las líneas de práctica llegan ahora hasta 13 jugadas, como los datos más profundos."]}, {"id": "2026-12-18c", "date": "2026-12-18", "en": ["<b>Deeper opening lines.</b> The main lines now run to move 9–13 instead of about move 5: 4,583 master positions in all, 1,892 to learn as White.", "Lines you already practised are all still there, with your progress."], "es": ["<b>Líneas de apertura más profundas.</b> Las líneas principales llegan ahora hasta la jugada 9–13 en lugar de la 5: 4.583 posiciones de maestros en total, 1.892 para aprender con blancas.", "Las líneas que ya practicaste siguen ahí, con tu progreso."]}, {"id": "2026-12-18b", "date": "2026-12-18", "en": ["<b>My games is clearer.</b> A results card explains what leaving the book means, with buttons to practise those positions as White or as Black, one at a time.", "The home screen now shows positions due for your other colour.", "<b>Master games start in guess mode.</b> Tap Show the moves to see the game.", "Works in older phone browsers, and shows a message instead of a dead page if something goes wrong."], "es": ["<b>Mis partidas es más claro.</b> Una tarjeta explica qué significa salir del libro, con botones para practicar esas posiciones con blancas o con negras, una a una.", "La pantalla de inicio muestra las posiciones pendientes de tu otro color.", "<b>Las partidas de maestros empiezan en modo adivinar.</b> Toca Ver las jugadas para ver la partida.", "Funciona en navegadores de móvil más antiguos y muestra un aviso en lugar de una página sin respuesta si algo falla."]}, {"id": "2026-12-18a", "date": "2026-12-18", "en": ["<b>Sign in to sync</b> your progress between phone and computer (top right of the home screen).", "<b>My games:</b> fetch your Lichess and Chess.com games and see where you left the master book.", "Install it on a computer, with shortcuts to Drill, Play, Explore and My games.", "Spanish, and a setup step before each game against Stockfish."], "es": ["<b>Inicia sesión para sincronizar</b> tu progreso entre el móvil y el ordenador (arriba a la derecha en el inicio).", "<b>Mis partidas:</b> trae tus partidas de Lichess y Chess.com y mira dónde saliste del libro de los maestros.", "Instálala en el ordenador, con accesos directos a Practicar, Jugar, Explorar y Mis partidas.", "Español, y un paso de preparación antes de cada partida contra Stockfish."]}];
 function newsShow(){const L=LANG==='es'?'es':'en';
   $('#newsBody').innerHTML=NEWS.map(n=>'<h3>'+new Date(n.date+'T12:00').toLocaleDateString(LANG,{day:'numeric',month:'long',year:'numeric'})+'</h3><ul>'+n[L].map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('');
   $('#newsBack').hidden=false;$('#newsOk').focus();S.newsSeen=NEWS[0].id;saveLocal()}
@@ -1260,15 +1260,34 @@ $('#setFile').onchange=async()=>{const f=$('#setFile').files[0];if(!f)return;try
 $('#setReset').onclick=async()=>{if(confirm(tr(SB.user?'Reset all progress on this device and in your account? This cannot be undone.':'Reset all progress on this device? This cannot be undone.'))){if(SB.user){try{await SB.c.from('qg_progress').delete().eq('user_id',SB.user.id)}catch(e){}}localStorage.removeItem('qg1');location.reload()}};
 // sounds: short synthesised clicks, no audio files
 let AC=null;
+let NOISE=null;
 function snd(kind){
   if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-    const t=AC.currentTime,tone=(f,d,v,type='triangle',at=0)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+at+d);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+d)};
-    const play=({move:()=>tone(420,.07,.25),capture:()=>{tone(300,.09,.35);tone(180,.12,.25,'square',.01)},check:()=>{tone(660,.1,.22);tone(880,.12,.2,'triangle',.08)},
-      ok:()=>{tone(660,.1,.18);tone(990,.16,.16,'sine',.08)},bad:()=>tone(150,.2,.3,'sawtooth'),end:()=>{tone(523,.15,.2);tone(659,.15,.2,'triangle',.12);tone(784,.25,.2,'triangle',.24)}})[kind];if(play)play();
+    const t=AC.currentTime,out=AC.destination;
+    if(!NOISE){NOISE=AC.createBuffer(1,AC.sampleRate*.25,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    const env=(g,at,v,dur)=>{g.gain.setValueAtTime(0.0001,t+at);g.gain.exponentialRampToValueAtTime(v,t+at+.004);g.gain.exponentialRampToValueAtTime(0.0001,t+at+dur)};
+    // a wooden piece set down on a board: a filtered click plus a short low body
+    const knock=(at=0,v=1,pitch=1)=>{
+      const n=AC.createBufferSource();n.buffer=NOISE;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1700*pitch;bp.Q.value=1.4;
+      const g=AC.createGain();env(g,at,.55*v,.05);n.connect(bp).connect(g).connect(out);n.start(t+at);n.stop(t+at+.08);
+      const o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.setValueAtTime(210*pitch,t+at);o.frequency.exponentialRampToValueAtTime(120*pitch,t+at+.09);
+      env(og,at,.45*v,.1);o.connect(og).connect(out);o.start(t+at);o.stop(t+at+.12)};
+    const tone=(f,d,v,type='triangle',at=0)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;env(g,at,v,d);o.connect(g).connect(out);o.start(t+at);o.stop(t+at+d+.02)};
+    const play=({
+      move:()=>knock(0,.9),
+      capture:()=>{knock(0,1.15,.8);knock(.045,.8,1.15)},
+      castle:()=>{knock(0,.85);knock(.11,.85,1.08)},
+      check:()=>{knock(0,1);tone(988,.16,.16,'sine',.03);tone(1319,.22,.12,'sine',.09)},
+      mate:()=>{knock(0,1.2,.85);[523,659,784,1047].forEach((f,i)=>tone(f,i===3?.7:.28,.15,'triangle',.08+i*.11));tone(262,.9,.12,'sine',.41)},
+      ok:()=>{tone(660,.1,.18);tone(990,.16,.16,'sine',.08)},bad:()=>tone(150,.2,.3,'sawtooth'),
+      end:()=>{tone(523,.15,.2);tone(659,.15,.2,'triangle',.12);tone(784,.25,.2,'triangle',.24)}})[kind];
+    if(play)play();
   }catch(e){}
   if(kind==='bad')if(navigator.vibrate)navigator.vibrate(70);
+  if(kind==='mate')if(navigator.vibrate)navigator.vibrate([40,60,120]);
 }
-function sndFor(p,u){const m=p.uciMove(u);if(!m)return;const q=p.push(m);snd(q.inCheck()?'check':(p.b[m[1]]||(p.b[m[0]]&&p.b[m[0]].toLowerCase()==='p'&&m[0]%8!==m[1]%8))?'capture':'move')}
+function sndFor(p,u){const m=p.uciMove(u);if(!m)return;const q=p.push(m),pc=p.b[m[0]]&&p.b[m[0]].toLowerCase();
+  snd(q.inCheck()?(q.legal().length?'check':'mate'):pc==='k'&&Math.abs(m[0]-m[1])===2?'castle':(p.b[m[1]]||(pc==='p'&&m[0]%8!==m[1]%8))?'capture':'move')}
 // install button (Android/desktop Chrome)
 let instEvt=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
