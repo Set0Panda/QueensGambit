@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.29">
+<meta name="build" content="2026-12-18.30">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -431,9 +431,9 @@ d.textContent=(/^es/i.test(navigator.language||'')?'La app no pudo arrancar en e
 window.addEventListener('error',function(e){if(!window.QG_OK&&e.message)window.QG_ERR(e.message)});
 window.addEventListener('load',function(){setTimeout(function(){if(!window.QG_OK)window.QG_ERR('startup did not finish')},4000)});
 </script>
-<script src="config.js?b=2026-12-18.29"></script>
+<script src="config.js?b=2026-12-18.30"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.29"></script>
+<script src="js/es.js?b=2026-12-18.30"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -543,7 +543,9 @@ let depth=0; // history steps pushed since home
 function push(st){history.pushState(st,'');depth++}
 function show(s,fromBack){if(!fromBack&&s!=='home'&&s!==cur)push({s});SCREENS.forEach(x=>$('#'+x).hidden=x!==s);document.body.classList.toggle('home',s==='home');$('#title').textContent=tr(({explore:'Explore',drill:'Drill',games:'Master games',plans:'Plans & traps',play:'Play Stockfish',settings:'Settings',mine:'My games'})[s]||'');$('#homeBtn').hidden=s==='home';window.scrollTo(0,0);cur=s;if(s==='home')renderHome()}
 let cur='home';
-$('#homeBtn').onclick=()=>{if(depth)history.go(-depth);else show('home',true)};
+let goingHome=false;
+// Home always ends on the home screen: show it now, then drop the screens this visit added to the history
+$('#homeBtn').onclick=()=>{if(cur==='games'&&!$('#gView').hidden)closeGame(true);show('home',true);if(depth){goingHome=true;history.go(-depth)}};
 function setSide(s){S.side=s;save();document.querySelectorAll('#sideSeg button,#setSide button').forEach(b=>b.classList.toggle('on',b.dataset.side===s));
   if(cur==='home')renderHome();if(cur==='drill')newLine();if(cur==='explore'){xb.flip(s==='b');xRender()}if(cur==='play'&&GM.setup)gSetup()}
 document.querySelectorAll('#sideSeg button').forEach(b=>b.onclick=()=>setSide(b.dataset.side));
@@ -810,7 +812,11 @@ $('#vFlip').onclick=()=>{vb.flip(!vb.flipped);vAt(V.i)};
 function closeGame(){$('#gView').hidden=true;$('#gList').hidden=false;if(V.g&&V.g.mine){show('mine',true);mRender();return}gListRender()}
 $('#vList').onclick=()=>history.back();
 window.addEventListener('popstate',()=>{
-  depth=Math.max(0,depth-1);const st=history.state||{};
+  if(goingHome){goingHome=false;depth=0;if(cur!=='home')show('home',true);return}
+  depth=Math.max(0,depth-1);
+  // back at (or before) where this visit started: that's the home screen, whatever an older history entry says
+  if(depth===0){if(cur==='games'&&!$('#gView').hidden)closeGame();show('home',true);return}
+  const st=history.state||{};
   if(st.g)return; // still inside a game
   if(st.s){if(cur==='games'&&!$('#gView').hidden)closeGame();else show(st.s,true);return}
   show('home',true);depth=0});
