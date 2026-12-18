@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.5">
+<meta name="build" content="2026-12-18.6">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -175,6 +175,45 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
 .lesson p{margin:8px 0}
 .lesson h3{margin:4px 0}
 .note{font-size:12px;color:var(--mute)}
+
+/* phone fit */
+.brand{display:contents}
+body.home .app{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#offTxt:not(:empty)+.cred::before{content:" · "}
+.ts{display:none}
+details.note summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13px}
+details.note[open] summary{margin-bottom:4px}
+@media(max-width:560px){#play .panel .navrow label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#play .panel .navrow select{flex:1 1 0;min-width:0}#gSearch{min-width:0!important;flex:1 1 0!important}#gLine{max-width:44%}.tl{display:none}.ts{display:inline}.navrow{gap:5px}.navrow .ghost{padding:7px 9px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-2px;padding:0 2px 2px}.chips::-webkit-scrollbar{display:none}.chip{flex:none;white-space:nowrap}.navrow .big{padding:9px 14px;font-size:15px}.panel{padding:12px}}
+@media(max-width:859px) and (min-height:540px){
+ body:not(.home) .app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:max(8px,env(safe-area-inset-bottom));overflow:hidden}
+ body:not(.home) header.top{margin-bottom:8px;flex:none}
+ .app>section:not([hidden]),#gList:not([hidden]),#gView:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
+ .split{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
+ .split>div:first-child{flex:none}
+ .bwrap{width:100%;max-width:max(250px,calc(100dvh - 330px));margin:0 auto}
+ .split>.panel,#gList>.panel,#settings>.panel{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+ .split .moves{max-height:none}
+}
+@media(max-height:880px){
+ .hm{padding-top:62px;padding-bottom:16px;gap:10px}
+ .brand{display:flex;align-items:center;justify-content:center;gap:14px}
+ .brand .logo{width:70px;height:70px;border-radius:19px;border-width:2px;padding:3px}
+ .brand .ttl{margin:0;text-align:left;font-size:31px}
+ .stripe{display:none}
+ .tag{margin:0;font-size:14px}
+ .playBtn{min-height:62px;font-size:30px}
+ .playBtn svg{width:32px;height:32px}
+ .row{padding:8px 12px}
+ .tiles:not(.t3) .tile{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:0;align-items:center;text-align:left;padding:10px 12px}
+ .tiles:not(.t3) .tile .ti{grid-row:span 2;margin:0}
+ .tiles:not(.t3) .tile b{font-size:16.5px}
+ .tile.sm{padding:9px 4px 8px}
+ .tile.sm .ti{width:30px;height:30px;margin-bottom:1px}
+ .foot{margin:0}
+}
+@media(max-width:350px){.navrow{gap:4px}.navrow .ghost{padding:6px 7px;font-size:13.5px}.navrow .big{padding:8px 11px;font-size:14px}}
+@media(max-height:700px){.ib{width:40px;height:40px}.hm{padding-top:54px!important;gap:7px!important}.row{padding:7px 12px!important}.tile.sm{padding:8px 4px 7px!important}}
+@media(max-height:740px){.hm{padding-top:58px;gap:8px}.tag,.foot .cred{display:none}.playBtn{min-height:56px;font-size:27px}}
 </style>
 </head>
 <body>
@@ -196,8 +235,8 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
   <section id="home">
     <div class="topbar"><div class="grp"><button class="ib" id="hSound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="ib" id="hSet" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><div class="grp"><button class="ib" id="hInstall" aria-label="Install app" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></button></div></div>
     <div class="hm">
-      <div class="logo" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><clipPath id="lgc"><rect width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#lgc)"><rect x="0" y="0" width="30" height="30" fill="#efe6cf"/><rect x="0" y="30" width="30" height="30" fill="#78a06f"/><rect x="0" y="60" width="30" height="30" fill="#efe6cf"/><rect x="0" y="90" width="30" height="30" fill="#78a06f"/><rect x="30" y="0" width="30" height="30" fill="#78a06f"/><rect x="30" y="30" width="30" height="30" fill="#efe6cf"/><rect x="30" y="60" width="30" height="30" fill="#78a06f"/><rect x="30" y="90" width="30" height="30" fill="#efe6cf"/><rect x="60" y="0" width="30" height="30" fill="#efe6cf"/><rect x="60" y="30" width="30" height="30" fill="#78a06f"/><rect x="60" y="60" width="30" height="30" fill="#efe6cf"/><rect x="60" y="90" width="30" height="30" fill="#78a06f"/><rect x="90" y="0" width="30" height="30" fill="#78a06f"/><rect x="90" y="30" width="30" height="30" fill="#efe6cf"/><rect x="90" y="60" width="30" height="30" fill="#78a06f"/><rect x="90" y="90" width="30" height="30" fill="#efe6cf"/><g transform="translate(20 18) scale(.8)"><path d="M31 71c1 3-1 4-4 6h46c-3-2-5-3-4-6z" fill="#fff7e0" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"/><path d="M22 36L33 62L36 32L45 59L50 28L55 59L64 32L67 62L78 36L71 71H29z" fill="#fff7e0" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"/><g fill="#f2b632" stroke="#1d1a16" stroke-width="3"><circle cx="22" cy="33" r="5"/><circle cx="36" cy="29" r="5"/><circle cx="50" cy="25" r="5"/><circle cx="64" cy="29" r="5"/><circle cx="78" cy="33" r="5"/></g></g><path d="M45 105 L75 75" stroke="#ff5a36" stroke-width="6" stroke-linecap="round" opacity=".0"/></g></svg></div>
-      <h1 class="ttl"><span>Queen's</span><b>Gambit</b></h1>
+      <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><clipPath id="lgc"><rect width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#lgc)"><rect x="0" y="0" width="30" height="30" fill="#efe6cf"/><rect x="0" y="30" width="30" height="30" fill="#78a06f"/><rect x="0" y="60" width="30" height="30" fill="#efe6cf"/><rect x="0" y="90" width="30" height="30" fill="#78a06f"/><rect x="30" y="0" width="30" height="30" fill="#78a06f"/><rect x="30" y="30" width="30" height="30" fill="#efe6cf"/><rect x="30" y="60" width="30" height="30" fill="#78a06f"/><rect x="30" y="90" width="30" height="30" fill="#efe6cf"/><rect x="60" y="0" width="30" height="30" fill="#efe6cf"/><rect x="60" y="30" width="30" height="30" fill="#78a06f"/><rect x="60" y="60" width="30" height="30" fill="#efe6cf"/><rect x="60" y="90" width="30" height="30" fill="#78a06f"/><rect x="90" y="0" width="30" height="30" fill="#78a06f"/><rect x="90" y="30" width="30" height="30" fill="#efe6cf"/><rect x="90" y="60" width="30" height="30" fill="#78a06f"/><rect x="90" y="90" width="30" height="30" fill="#efe6cf"/><g transform="translate(20 18) scale(.8)"><path d="M31 71c1 3-1 4-4 6h46c-3-2-5-3-4-6z" fill="#fff7e0" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"/><path d="M22 36L33 62L36 32L45 59L50 28L55 59L64 32L67 62L78 36L71 71H29z" fill="#fff7e0" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"/><g fill="#f2b632" stroke="#1d1a16" stroke-width="3"><circle cx="22" cy="33" r="5"/><circle cx="36" cy="29" r="5"/><circle cx="50" cy="25" r="5"/><circle cx="64" cy="29" r="5"/><circle cx="78" cy="33" r="5"/></g></g><path d="M45 105 L75 75" stroke="#ff5a36" stroke-width="6" stroke-linecap="round" opacity=".0"/></g></svg></div>
+      <h1 class="ttl"><span>Queen's</span><b>Gambit</b></h1></div>
       <div class="stripe"></div>
       <p class="tag">Learn 1.d4 d5 2.c4 like a master.</p>
       <button class="upd" id="updBox" hidden><span>A new version is ready</span><b id="updBtn">Update</b></button>
@@ -214,7 +253,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
         <button class="tile sm" id="tGames"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><b>Master games</b><em id="gamesStat"></em></button>
         <button class="tile sm" id="tPlans"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Plans &amp; traps</b><em id="plansStat"></em></button>
       </div>
-      <p class="foot"><span id="offTxt"></span>Lichess masters database and Stockfish 19 · progress saved on this device</p>
+      <p class="foot"><span id="offTxt"></span><span class="cred">Lichess masters database and Stockfish 19 · progress saved on this device</span></p>
     </div>
   </section>
 
@@ -236,7 +275,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
   <section id="explore" hidden>
     <div class="split">
       <div><div class="bwrap"><div class="evbar" id="xEvbar"><i></i></div><div class="boardbox"><div class="board" id="xBoard"></div><svg class="arrows" id="xArrows" viewBox="0 0 8 8"></svg></div></div>
-        <div class="navrow"><button class="ghost" id="xStart" title="Start">⏮</button><button class="ghost" id="xBack" title="Back (←)">‹</button><button class="ghost" id="xFwd" title="Main move (→)">›</button><span class="sp"></span><button class="ghost" id="xFlip">Flip</button><button class="ghost" id="xBestT">Show best move</button><button class="ghost" id="xPlay">Play from here</button><button class="ghost" id="xDrill">Drill from here</button></div>
+        <div class="navrow"><button class="ghost" id="xStart" title="Start">⏮</button><button class="ghost" id="xBack" title="Back (←)">‹</button><button class="ghost" id="xFwd" title="Main move (→)">›</button><span class="sp"></span><button class="ghost" id="xFlip" aria-label="Flip board"><span class="tl">Flip</span><span class="ts">⇅</span></button><button class="ghost" id="xBestT" aria-label="Show best move"><span class="tl">Show best move</span><span class="ts">Best</span></button><button class="ghost" id="xPlay" aria-label="Play from here"><span class="tl">Play from here</span><span class="ts">Play</span></button><button class="ghost" id="xDrill" aria-label="Drill from here"><span class="tl">Drill from here</span><span class="ts">Drill</span></button></div>
       </div>
       <div class="panel">
         <select id="xJump" style="float:right;max-width:46%" aria-label="Jump to a line"><option value="">Jump to a line…</option></select><h2 id="xName">Queen's Gambit</h2><div class="sub" id="xEco"></div>
@@ -255,7 +294,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
   <section id="drill" hidden>
     <div class="split">
       <div><div class="bwrap"><div class="evbar" id="dEvbar"><i></i></div><div class="boardbox"><div class="board" id="dBoard"></div><svg class="arrows" id="dArrows" viewBox="0 0 8 8"></svg></div></div>
-        <div class="navrow"><button class="ghost" id="dHint">Hint</button><button class="ghost" id="dShow">Show the move</button><span class="sp"></span><button class="ghost" id="dRetry">Retry line</button><button class="big" id="dNext">Next line</button></div>
+        <div class="navrow"><button class="ghost" id="dHint">Hint</button><button class="ghost" id="dShow" aria-label="Show the move"><span class="tl">Show the move</span><span class="ts">Show</span></button><span class="sp"></span><button class="ghost" id="dRetry" aria-label="Retry line"><span class="tl">Retry line</span><span class="ts">Retry</span></button><button class="big" id="dNext">Next line</button></div>
       </div>
       <div class="panel">
         <h2 id="dName">Drill</h2><div class="sub" id="dLine"></div>
@@ -263,7 +302,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
         <div class="fb info" id="dFb">Play your moves. The trainer plays the other side the way masters do, more often into lines you need to practise.</div>
         <div id="dTricky"></div>
         <div class="stat"><span>This session <b id="dSess">0/0</b></span><span>Learned <b id="dLearned">0</b> of <b id="dTotal">0</b> positions</span><span>Due now <b id="dDue">0</b></span></div>
-        <p class="note">A move counts as right if masters often play it (8% or more of games, or the most played move) and Stockfish doesn't think it loses ground (no more than 0.5 pawns worse than the best book move). Positions you miss come back in the next lines; ones you know come back after 1, 3, 7, 16 and then 35 days.</p>
+        <details class="note"><summary>How moves are judged</summary>A move counts as right if masters often play it (8% or more of games, or the most played move) and Stockfish doesn't think it loses ground (no more than 0.5 pawns worse than the best book move). Positions you miss come back in the next lines; ones you know come back after 1, 3, 7, 16 and then 35 days.</details>
       </div>
     </div>
   </section>
@@ -279,7 +318,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
     <div id="gView" hidden>
       <div class="split">
         <div><div class="bwrap"><div class="evbar" id="vEvbar"><i></i></div><div class="boardbox"><div class="board" id="vBoard"></div><svg class="arrows" id="vArrows" viewBox="0 0 8 8"></svg></div></div>
-          <div class="navrow"><button class="ghost" id="vStart">⏮</button><button class="ghost" id="vBack">‹</button><button class="ghost" id="vFwd">›</button><button class="ghost" id="vEnd">⏭</button><span class="sp"></span><button class="ghost" id="vFlip">Flip</button><button class="ghost" id="vExplore">Explore here</button><button class="ghost" id="vGuess">Guess the moves</button></div>
+          <div class="navrow"><button class="ghost" id="vStart">⏮</button><button class="ghost" id="vBack">‹</button><button class="ghost" id="vFwd">›</button><button class="ghost" id="vEnd">⏭</button><span class="sp"></span><button class="ghost" id="vFlip" aria-label="Flip board"><span class="tl">Flip</span><span class="ts">⇅</span></button><button class="ghost" id="vExplore" aria-label="Explore here"><span class="tl">Explore here</span><span class="ts">Explore</span></button><button class="ghost" id="vGuess" aria-label="Guess the moves"><span class="tl">Guess the moves</span><span class="ts">Guess</span></button></div>
         </div>
         <div class="panel">
           <button class="ghost" id="vList" style="float:right">All games</button>
@@ -298,7 +337,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
   <section id="play" hidden>
     <div class="split">
       <div><div class="bwrap"><div class="evbar" id="gEvbar"><i></i></div><div class="boardbox"><div class="board" id="gBoard"></div><svg class="arrows" id="gArrows" viewBox="0 0 8 8"></svg></div></div>
-        <div class="navrow"><button class="ghost" id="gHint">Hint</button><button class="ghost" id="gUndo">Take back</button><button class="ghost" id="gResign">Resign</button><span class="sp"></span><button class="ghost" id="gEvalT">Show evaluation</button><button class="big" id="gNew">New game</button></div>
+        <div class="navrow"><button class="ghost" id="gHint">Hint</button><button class="ghost" id="gUndo" aria-label="Take back"><span class="tl">Take back</span><span class="ts">Undo</span></button><button class="ghost" id="gResign">Resign</button><span class="sp"></span><button class="ghost" id="gEvalT" aria-label="Show evaluation"><span class="tl">Show evaluation</span><span class="ts">Eval</span></button><button class="big" id="gNew" aria-label="New game"><span class="tl">New game</span><span class="ts">New</span></button></div>
       </div>
       <div class="panel">
         <h2 id="gTitle">Play Stockfish</h2><div class="sub" id="gSub"></div>
@@ -320,7 +359,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
   <section id="plans" hidden>
     <div class="split">
       <div><div class="bwrap"><div class="evbar" id="pEvbar"><i></i></div><div class="boardbox"><div class="board" id="pBoard"></div><svg class="arrows" id="pArrows" viewBox="0 0 8 8"></svg></div></div>
-        <div class="navrow"><button class="ghost" id="pStart">⏮</button><button class="ghost" id="pBack">‹</button><button class="ghost" id="pFwd">›</button><button class="ghost" id="pEnd">⏭</button><span class="sp"></span><button class="ghost" id="pExplore">Open in Explore</button><button class="ghost" id="pPlay">Play from here</button></div>
+        <div class="navrow"><button class="ghost" id="pStart">⏮</button><button class="ghost" id="pBack">‹</button><button class="ghost" id="pFwd">›</button><button class="ghost" id="pEnd">⏭</button><span class="sp"></span><button class="ghost" id="pExplore" aria-label="Open in Explore"><span class="tl">Open in Explore</span><span class="ts">Explore</span></button><button class="ghost" id="pPlay" aria-label="Play from here"><span class="tl">Play from here</span><span class="ts">Play</span></button></div>
       </div>
       <div class="panel lesson">
         <div class="chips" id="pChips"></div>
@@ -426,6 +465,7 @@ function Board(id,arrId,opts){
 }
 
 // ---------- screens ----------
+function chipShow(q){const c=$(q),o=c&&c.querySelector('.chip.on');if(o)setTimeout(()=>{if(c.scrollWidth>c.clientWidth)c.scrollLeft=Math.max(0,o.getBoundingClientRect().left-c.getBoundingClientRect().left+c.scrollLeft-12)})}
 const SCREENS=['home','explore','drill','games','plans','play','settings'];
 let depth=0; // history steps pushed since home
 function push(st){history.pushState(st,'');depth++}
@@ -523,7 +563,7 @@ function startPoints(){
 }
 function dChips(){
   const pts=startPoints();
-  $('#dChips').innerHTML=pts.map((p,i)=>`<button class="chip${(S.drillFrom||null)===p.k?' on':''}" data-i="${i}">${esc(p.label)}</button>`).join('');
+  $('#dChips').innerHTML=pts.map((p,i)=>`<button class="chip${(S.drillFrom||null)===p.k?' on':''}" data-i="${i}">${esc(p.label)}</button>`).join('');chipShow('#dChips');
   $('#dChips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.drillFrom=pts[+b.dataset.i].k;save();dChips();newLine()});
 }
 function newLine(fromKey,replay){
@@ -691,7 +731,7 @@ const LESSONS=[
 const pb=Board('#pBoard','#pArrows',{});let P={l:0,i:0,pos:[],sans:[],moves:[]};
 function pOpen(l){
   P.l=l;S.read[l]=1;save();const L=LESSONS[l];P.moves=L.m.split(' ');P.pos=[new Pos()];P.sans=[];for(const u of P.moves){const p=P.pos[P.pos.length-1],m=p.uciMove(u);P.sans.push(p.san(m));P.pos.push(p.push(m))}
-  $('#pChips').innerHTML=LESSONS.map((x,i)=>`<button class="chip${i===l?' on':''}" data-i="${i}">${esc(x.t.replace(/^Trap: /,'⚠ '))}</button>`).join('');
+  $('#pChips').innerHTML=LESSONS.map((x,i)=>`<button class="chip${i===l?' on':''}" data-i="${i}">${esc(x.t.replace(/^Trap: /,'⚠ '))}</button>`).join('');chipShow('#pChips');
   $('#pChips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>pOpen(+b.dataset.i));
   $('#pTitle').textContent=L.t;$('#pText').innerHTML=L.p.map(x=>`<p>${esc(x)}</p>`).join('');pb.flip(S.side==='b');pAt(P.moves.length);
 }
@@ -884,7 +924,7 @@ function renderHome(){
   const g=S.game;$('#hResume').hidden=!(g&&g.path.length>g.startPly);
   if(g)$('#hResumeTxt').textContent=`${g.me==='w'?'White':'Black'} vs Stockfish ${LEVELS[g.level].t.replace(/ \(.*/,'')} · …${lineText(g.path).split(' ').slice(-3).join(' ')}`;
   $('#hSound').innerHTML=S.sound?ICON_SOUND:ICON_MUTE;
-  $('#offTxt').textContent=!navigator.onLine?'Offline · everything still works · ':navigator.serviceWorker?.controller?'Ready to play offline · ':'';
+  $('#offTxt').textContent=!navigator.onLine?'Offline · everything still works':navigator.serviceWorker?.controller?'Ready to play offline':'';
 }
 window.addEventListener('online',renderHome);window.addEventListener('offline',renderHome);
 const ICON_SOUND=$('#hSound').innerHTML,ICON_MUTE=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>`;
