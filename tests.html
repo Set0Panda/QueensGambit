@@ -16,7 +16,7 @@ let p=new Pos();for(const u of['d2d4','d7d5','c2c4'])p=p.playUci(u);check("SAN o
   check(`every tree move is legal and matches its SAN and target (${n} positions)`,bad===0,bad+' bad');
   let gb=0;for(const g of G){let q=new Pos();try{for(const u of g.m.split(' '))q=q.playUci(u)}catch(e){gb++}}
   check(`every master game replays legally (${G.length} games)`,gb===0,gb+' bad');
-  const evs=Object.values(T).filter(v=>v.ev).length;check('Stockfish evaluations present for most positions',evs/n>.6,evs+'/'+n);
+  const evs=Object.values(T).filter(v=>v.ev).length;check('stored Stockfish evaluations for at least 40% of positions (the app evaluates the rest)',evs/n>=.4,evs+'/'+n);
   document.getElementById('out').innerHTML=out.map(l=>`<span class="${l.startsWith('PASS')?'p':'f'}">${l}</span>`).join('\n')+'\n\n'+(out.every(l=>l.startsWith('PASS'))?'All checks passed':'Some checks FAILED');
 })();
 </script>

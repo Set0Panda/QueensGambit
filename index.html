@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.1">
+<meta name="build" content="2026-12-18.2">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -400,7 +400,7 @@ function startPoints(){
   // named lines with enough games to drill, newest name along the main paths
   const pts=[{k:null,label:"Whole Queen's Gambit"}],names=new Set();
   const ord=Object.values(T).filter(n=>n.name&&n.n>=1500&&n.ply>=3&&n.ply<=8).sort((a,b)=>b.n-a.n);
-  for(const n of ord){const base=n.name.split(':')[0];if(names.has(base))continue;names.add(base);pts.push({k:Object.keys(T).find(k=>T[k]===n),label:base})}
+  for(const n of ord){const base=n.name.split(':')[0];if(names.has(base)||base==="Queen's Gambit")continue;names.add(base);pts.push({k:Object.keys(T).find(k=>T[k]===n),label:base})}
   return pts.slice(0,14);
 }
 function dChips(){
@@ -427,7 +427,7 @@ function dStep(){
   let nm=null;for(const kk of [k])if(T[kk]&&T[kk].name)nm=T[kk].name;
   $('#dName').textContent=nm||"Queen's Gambit";$('#dLine').textContent=lineText(D.path);
   const ends=myTurn(k)?!goodMoves(k).length:!oppMoves(k).length;
-  if(ends||D.path.length>=24){D.done=true;db.enable(false);fb('info',`<b>End of the line.</b> ${D.path.length>=24?'Twelve moves deep: that\'s the end of the drilled repertoire here.':'Masters scatter here, so this is where book knowledge ends and plans take over.'} ${n&&n.ev?'Stockfish: '+evStr(n.ev)+'.':''} Press <b>Next line</b>.`);dStats();return}
+  if(ends||D.path.length>=24){D.done=true;db.enable(false);fb('info',`<b>End of the line.</b> ${D.path.length>=24?'Twelve moves deep: that\'s the end of the drilled repertoire here.':n&&n.moves.some(m=>m.n>=25)?'That\'s as deep as the trainer\'s data goes in this line; Explore and Play Stockfish can take you further.':'Masters scatter here, so this is where book knowledge ends and plans take over.'}${n&&n.ev?' Stockfish: '+evStr(n.ev)+'.':''} Press <b>Next line</b>.`);dStats();return}
   if(myTurn(k)){db.enable(true);D.tries=0;D.missed=false;if(!D.path.length||!D.fbKeep)fb('info',`Your move as ${S.side==='w'?'White':'Black'}.`);D.fbKeep=false}
   else{db.enable(false);setTimeout(()=>{if(D.key!==k)return;const m=pickOpp(k);D.fbKeep=true;advance(m.u)},450)}
 }
