@@ -246,6 +246,7 @@ const ES={
 "Play again":"Jugar otra vez","Again":"Otra",
 "Explore from here":"Explorar desde aquí","Play Stockfish from here":"Jugar contra Stockfish desde aquí",
 "Traps":"Trampas",
+"New line.":"Línea nueva.",
 // lessons
 "Why 2.c4?":"¿Por qué 2.c4?",
 "White offers the c-pawn to pull Black's d-pawn away from the centre. If Black takes, White's e- and d-pawns can take over the middle of the board.":"Las Blancas ofrecen el peón c para alejar del centro el peón d de las Negras. Si las Negras capturan, los peones e y d de las Blancas pueden adueñarse del centro del tablero.",

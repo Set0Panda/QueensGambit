@@ -676,7 +676,9 @@ function newLine(fromKey,replay){
   const gk=gambitKey();D={replay:replay||null,oppSeq:[],startKey:fromKey&&T[fromKey]?fromKey:S.drillFrom&&T[S.drillFrom]?S.drillFrom:gk,path:[],tries:0,missed:false,sess:D.sess||[0,0],done:false};
   // replay the moves from the start position to the chosen line
   D.pos=new Pos();D.path=pathTo(D.startKey)||['d2d4','d7d5','c2c4'];for(const u of D.path)D.pos=D.pos.playUci(u);
-  D.key=D.pos.key();db.flip(S.side==='b');dStats();dStep();
+  D.key=D.pos.key();db.flip(S.side==='b');
+  fb('info',tr('New line.')+' '+tr('Your move as {0}.',tr(S.side==='w'?'White':'Black'))); // don't carry the last line's message over
+  dStats();dStep();
 }
 function pathTo(k){ // breadth-first search through the tree from the start
   const s=new Pos().key(),prev=new Map([[s,null]]),q=[s];
