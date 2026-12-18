@@ -17,9 +17,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, 'tools', '.cache')
 os.makedirs(CACHE, exist_ok=True)
 UA = {'User-Agent': 'QueensGambit-trainer/1.0 (opening data builder)'}
-MAX_NODES = int(sys.argv[1]) if len(sys.argv) > 1 else 1200
+MAX_NODES = int(sys.argv[1]) if len(sys.argv) > 1 else 4000
 MAX_GAMES = int(sys.argv[2]) if len(sys.argv) > 2 else 200
-MAX_PLY = 24          # 12 moves each
+MAX_PLY = 26          # 13 moves each
 MIN_GAMES = 25        # a move must have this many master games...
 MIN_SHARE = 0.03      # ...and this share of the position's games
 
@@ -73,13 +73,16 @@ def build_tree():
     line = []
     for u in ('d2d4', 'd7d5', 'c2c4'):
         line.append(u); p = p.push(p.parse_uci(u))
-    nodes, queue = {}, [(p, line)]
+    # most-played positions first, so the main lines go deep before rare side lines are explored
+    import heapq, itertools
+    tie = itertools.count()
+    nodes, queue = {}, [(-10**9, next(tie), p, line)]
     # the two moves before the gambit are nodes too, so the app can start from move 1
     pre = Pos()
     for u in ('d2d4', 'd7d5'):
         nodes[key(pre)] = None; pre = pre.push(pre.parse_uci(u))
     while queue and len([n for n in nodes.values() if n]) < MAX_NODES:
-        p, line = queue.pop(0)
+        _, _, p, line = heapq.heappop(queue)
         k = key(p)
         if nodes.get(k):
             continue
@@ -94,8 +97,8 @@ def build_tree():
             q = p.push(mv)
             node['moves'].append({'u': uci(mv), 's': p.san(mv), 'n': n, 'w': m['white'], 'd': m['draws'], 'b': m['black'], 'to': key(q)})
             if n >= MIN_GAMES and total and n / total >= MIN_SHARE and len(line) < MAX_PLY and not nodes.get(key(q)):
-                queue.append((q, line + [uci(mv)]))
-        for g in d.get('topGames', []):
+                heapq.heappush(queue, (-n, next(tie), q, line + [uci(mv)]))
+        for g in d.get('topGames', [])[:15 if len(line) <= 12 else 6]:  # fewer stored games deep in the tree keeps the file small
             node['games'].append({'id': g['id'], 'w': g['white']['name'], 'we': g['white'].get('rating'), 'b': g['black']['name'],
                                   'be': g['black'].get('rating'), 'y': g.get('year'), 'r': g.get('winner')})
         nodes[k] = node

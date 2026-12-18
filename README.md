@@ -43,7 +43,7 @@ Progress is saved in the browser (`localStorage`, key `qg1`). After one online v
 
 Everything comes from [Lichess](https://lichess.org), free and without an account:
 
-- **Opening tree:** the [Lichess masters database](https://lichess.org/analysis#explorer) (over-the-board games between players rated 2200+). A move is kept when it has at least 25 master games and 3% of the position's games, up to 24 plies (12 moves each).
+- **Opening tree:** the [Lichess masters database](https://lichess.org/analysis#explorer) (over-the-board games between players rated 2200+). A move is kept when it has at least 25 master games and 3% of the position's games, up to 26 plies (13 moves each). Positions are explored most-played first, so the main lines go deep before rare side lines; about 4,600 positions in all.
 - **Stockfish:** the Lichess cloud evaluation of each position (deep shared analysis, often depth 50+). Lichess limits how many evaluations can be fetched, so the builder stops asking once it is refused repeatedly; any position without a stored evaluation is analysed in the app by the built-in Stockfish (depth 18).
 - **Games:** exported from Lichess with its Stockfish evaluation after every move.
 
@@ -52,7 +52,7 @@ The masters database starts in the 1950s, so the classic pre-war Queen's Gambit 
 To rebuild (takes about an hour because of Lichess's rate limits; responses are cached in `tools/.cache`):
 
 ```
-py -3 tools/build.py [max_positions=1200] [max_games=200]
+py -3 tools/build.py [max_positions=4000] [max_games=200]
 ```
 
 ## Files
