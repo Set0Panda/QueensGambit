@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.17">
+<meta name="build" content="2026-12-18.18">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -186,6 +186,9 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
 @media (max-width:430px){#hLangTxt{font-size:0}#hLangTxt::after{content:attr(data-s);font-size:14px}.ib.lng{padding:0 12px 0 10px}}
 .ib.lng{width:auto;padding:0 14px 0 11px;gap:7px;display:flex;border-radius:999px;font:700 14px/1 Inter,sans-serif}
 body.home .app{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+/* centre the home screen vertically when the window is taller than it */
+body.home .app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;box-sizing:border-box}
+body.home #home{flex:1;display:flex;flex-direction:column;justify-content:center}
 #offTxt:not(:empty)+.cred::before{content:" · "}
 .ts{display:none}
 details.note summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13px}
@@ -406,9 +409,9 @@ details.note[open] summary{margin-bottom:4px}
   </section>
 </div>
 
-<script src="config.js?b=2026-12-18.17"></script>
+<script src="config.js?b=2026-12-18.18"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.17"></script>
+<script src="js/es.js?b=2026-12-18.18"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
