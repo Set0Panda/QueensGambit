@@ -21,6 +21,13 @@ Moves slide on the board. The drill has Retry line, a list of your trickiest pos
 
 **My games:** enter a Lichess and/or Chess.com username (no sign-in) to fetch your recent public games: up to 300 from each site, Chess.com from the last 12 months. The trainer keeps the games where the Queen's Gambit was played, by you or against you, including transpositions (a game counts once it reaches a position of the trainer's tree). For each it shows where you left the master book and what masters play there, or where your opponent did, with a summary by line and the positions where you leave the book most. Positions where you left the book are added to your drill. Open any game in the game viewer, and run Stockfish over it on your device. Games are kept on the device only.
 
+**Account sync (optional):** sign in under Settings to keep drills, records, lessons read, streak and My games in step across devices. Sign-in stays hidden until `config.js` holds a Supabase project's URL and anon key. Setup, once, in your own Supabase project:
+1. SQL Editor -> New query -> paste all of `supabase/schema.sql` -> Run (safe to run again). It creates one `qg_progress` row per person, which row-level security lets only its owner read or change.
+2. Authentication -> URL Configuration: set Site URL to `https://set0panda.github.io/QueensGambit/` and add it to Redirect URLs (for confirmation and password-reset links).
+3. Put the Project URL and the anon public key (Project Settings -> API) in `config.js`. Never the service_role key.
+
+Merging never loses practice: for each drill position the copy with more attempts wins, records and guess counts keep the higher figure, lessons read combine, and the newer My games fetch wins. Sound, language, side and an unfinished game stay per device. The Supabase client (`vendor/supabase.js`, supabase-js, MIT licence) is bundled so nothing loads from a CDN, and only loads when sync is set up.
+
 **Languages:** English and Spanish (`js/es.js`). Spanish is picked automatically when the device is set to Spanish, with the English / Español button at the top right of the home screen, or in Settings › Language · Idioma. Spanish shows moves with Spanish piece letters (C, A, T, D, R) and translates opening names.
 
 **Phones:** every screen fits without scrolling the page. Board screens keep the board in place and scroll only the panel below it, buttons use short labels (Undo, Eval, Best…), and line and lesson chips swipe sideways.

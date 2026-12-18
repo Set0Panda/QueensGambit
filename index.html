@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.9">
+<meta name="build" content="2026-12-18.10">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -181,6 +181,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
 .mconn{display:flex;gap:8px;flex-wrap:wrap}.mconn input{flex:1 1 150px;min-width:0}.mconn .big{flex:1 1 100%}
 .msum{display:grid;gap:4px;margin:10px 0;font-size:13.5px}.msum .ln{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}.msum .ln span:last-child{color:var(--mute);white-space:nowrap}
 .grow .won{color:var(--ok)}.grow .lost{color:var(--bad)}.grow .dev{color:var(--acc)}
+.acform{display:grid;gap:8px;margin:8px 0}.acbtns{display:flex;gap:8px;flex-wrap:wrap}.acbtns .big{flex:1 1 100%}.acbtns .ghost{flex:1}#acMsg:empty{display:none}#acMsg{margin:4px 0 8px}
 .ib.lng{width:auto;padding:0 14px 0 11px;gap:7px;display:flex;border-radius:999px;font:700 14px/1 Inter,sans-serif}
 body.home .app{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #offTxt:not(:empty)+.cred::before{content:" · "}
@@ -271,6 +272,17 @@ details.note[open] summary{margin-bottom:4px}
       <div class="setrow"><div>Evaluation bar when playing<small>Shows Stockfish's view during your games.</small></div><button class="sw" id="setEval" aria-label="Evaluation"></button></div>
       <div class="setrow"><div>Your side<small>The colour you learn, drill and play.</small></div><div class="seg" id="setSide" style="flex:none"><button data-side="w">White</button><button data-side="b">Black</button></div></div>
       <div class="setrow"><div>Language · Idioma</div><div class="seg" id="setLang" style="flex:none"><button data-l="en">English</button><button data-l="es">Español</button></div></div>
+      <div id="acct" hidden>
+        <div class="setrow"><div>Account<small id="acTxt">Sign in to keep your progress in sync on all your devices.</small></div><button class="ghost" id="acSync" hidden>Sync now</button><button class="ghost" id="acOut" hidden>Sign out</button></div>
+        <form id="acForm" class="acform" autocomplete="on">
+          <input class="search" id="acEmail" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required>
+          <input class="search" id="acPw" type="password" autocomplete="current-password" placeholder="Password (8+ characters)" aria-label="Password" minlength="8" required>
+          <div class="acbtns"><button class="big" id="acIn" type="submit">Sign in</button><button class="ghost" id="acUp" type="button">Create account</button><button class="ghost" id="acForgot" type="button">Forgot password</button></div>
+        </form>
+        <form id="acNew" class="acform" hidden><input class="search" id="acPw2" type="password" autocomplete="new-password" placeholder="New password (8+ characters)" aria-label="New password" minlength="8" required><div class="acbtns"><button class="big" type="submit">Set new password</button></div></form>
+        <div class="sub" id="acMsg" aria-live="polite"></div>
+        <div class="setrow" id="acDelRow" hidden><div>Delete account<small>Removes your account and its synced progress. Progress on this device stays.</small></div><button class="ghost" id="acDel" style="color:var(--bad)">Delete</button></div>
+      </div>
       <div class="setrow"><div>Back up progress<small>Save your progress to a file, or load it on another device.</small></div><button class="ghost" id="setExport">Save</button><button class="ghost" id="setImport">Load</button><input type="file" id="setFile" accept=".json,application/json" hidden></div>
       <div class="setrow" style="border:0"><div>Reset progress<small>Clears drills, records and settings on this device.</small></div><button class="ghost" id="setReset" style="color:var(--bad)">Reset</button></div>
       <p class="note">Keyboard: ← → step through moves · Enter next line · H hint · Esc back. You can tap a piece then a square, or drag it.</p>
@@ -389,8 +401,9 @@ details.note[open] summary{margin-bottom:4px}
   </section>
 </div>
 
+<script src="config.js"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.9"></script>
+<script src="js/es.js?b=2026-12-18.10"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -419,7 +432,8 @@ function trStatic(){if(LANG==='en')return;document.title=tr(document.title);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function practised(){const t=today();if(S.streak.day===t)return;const y=new Date(Date.now()-864e5);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.streak={day:t,n:S.streak.day===yd?S.streak.n+1:1};save()}
 function streakNow(){const y=new Date(Date.now()-864e5);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();return S.streak.day===today()||S.streak.day===yd?S.streak.n:0}
-const save=()=>{try{localStorage.setItem('qg1',JSON.stringify(S))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem('qg1',JSON.stringify(S))}catch(e){}};
+const save=()=>{saveLocal();if(typeof syncSoon==='function')syncSoon()};
 // ---------- data ----------
 let T={},GAMES=[],ROOT=null,START_KEY=null;
 const node=k=>T[k];
@@ -1016,7 +1030,7 @@ async function mFetch(){
       let g=null;try{g=mineCheck(raw[i])}catch(e){}
       if(g){out.push(g);if(g.dev){const c=S.cards[g.dev.k]||{b:0,due:0,n:0,ok:0};c.b=0;c.due=Date.now();c.n++;S.cards[g.dev.k]=c;added++}}}
     out.sort((a,b)=>b.t-a.t);
-    S.mine={li,cc,games:out.slice(0,200),fetched:raw.length};save();
+    S.mine={li,cc,games:out.slice(0,200),fetched:raw.length,at:Date.now()};save();
     mStatus((errs.length?errs.join(' ')+' ':'')+tr('{0} Queen\'s Gambit games found in your last {1} games.',out.length,raw.length)+(added?' '+tr(added===1?'one|{0} positions where you left the book were added to your drill.':'{0} positions where you left the book were added to your drill.',added):''));
   }catch(e){mStatus(tr('Could not fetch games: {0}',e.message))}
   mBusy=false;$('#mFetch').disabled=false;mRender();
@@ -1045,6 +1059,62 @@ $('#vAnalyse').onclick=async()=>{const g=V.g;if(!g||!g.mine||g.ev)return;const b
     if(!p.legal().length){ev.push(p.inCheck()?(p.turn==='w'?'#-0':'#0'):0);continue}
     const r=await ENG.search(p.fen(),{depth:11});ev.push(r.mate!=null?'#'+r.mate:r.cp)}
   g.ev=ev;save();b.hidden=true;b.disabled=false;b.textContent=tr('Analyse with Stockfish');vGraph();vAt(V.i)};
+
+// ---------- account sync (Supabase, optional) ----------
+const SB={c:null,user:null,t:0,busy:false,again:false,at:0,err:''};
+const SYNC_KEYS=['cards','rec','guessed','read','streak','mine'];
+const dayN=d=>{if(!d)return 0;const[a,b,c]=d.split('-').map(Number);return a*400+b*32+c};
+function mergeSync(a,b){ // a: this device, b: your account. Never loses practice from either side.
+  const o={};a=a||{};b=b||{};
+  o.cards={...b.cards};for(const[k,c]of Object.entries(a.cards||{})){const r=o.cards[k];o.cards[k]=!r||c.n>r.n||(c.n===r.n&&c.due>=r.due)?c:r}
+  o.rec={};for(const x of['w','d','l'])o.rec[x]=Math.max((a.rec||{})[x]||0,(b.rec||{})[x]||0);
+  o.guessed=[0,1].map(i=>Math.max((a.guessed||[])[i]||0,(b.guessed||[])[i]||0));
+  o.read={...b.read,...a.read};
+  const sa=a.streak||{day:'',n:0},sb=b.streak||{day:'',n:0};o.streak=dayN(sa.day)>dayN(sb.day)?sa:dayN(sb.day)>dayN(sa.day)?sb:(sa.n>=sb.n?sa:sb);
+  const ma=a.mine||{games:[]},mb=b.mine||{games:[]},m=(ma.at||0)>=(mb.at||0)?ma:mb,other=m===ma?mb:ma,ev=new Map((other.games||[]).filter(g=>g.ev).map(g=>[g.id,g.ev]));
+  o.mine={...m,games:(m.games||[]).map(g=>!g.ev&&ev.has(g.id)?{...g,ev:ev.get(g.id)}:g)};
+  return o}
+function sbStatus(){const box=$('#acct');if(!box||!SB.c)return;box.hidden=false;const u=SB.user;
+  $('#acForm').hidden=!!u||!$('#acNew').hidden;$('#acSync').hidden=$('#acOut').hidden=$('#acDelRow').hidden=!u;
+  $('#acTxt').textContent=u?tr('Signed in as {0}.',u.email)+' '+(SB.busy?tr('Syncing…'):SB.err?tr('Sync failed: {0}',SB.err):SB.at?tr('Synced at {0}.',new Date(SB.at).toLocaleTimeString(LANG,{hour:'2-digit',minute:'2-digit'})):''):tr('Sign in to keep your progress in sync on all your devices.')}
+async function syncNow(){
+  if(!SB.user)return;if(SB.busy){SB.again=true;return}
+  if(!navigator.onLine){SB.err=tr('offline');sbStatus();return}
+  SB.busy=true;SB.err='';sbStatus();
+  try{
+    const{data,error}=await SB.c.from('qg_progress').select('data').eq('user_id',SB.user.id).maybeSingle();if(error)throw error;
+    const mine={};for(const k of SYNC_KEYS)mine[k]=S[k];
+    const m=data?mergeSync(mine,data.data):mine;
+    if(JSON.stringify(m)!==JSON.stringify(mine)){for(const k of SYNC_KEYS)S[k]=m[k];saveLocal();if(typeof cur!=='undefined'&&cur==='home')renderHome()}
+    if(!data||JSON.stringify(m)!==JSON.stringify(data.data)){const{error:e2}=await SB.c.from('qg_progress').upsert({user_id:SB.user.id,data:m});if(e2)throw e2}
+    SB.at=Date.now();
+  }catch(e){SB.err=e.message||String(e)}
+  SB.busy=false;sbStatus();if(SB.again){SB.again=false;syncSoon()}}
+function syncSoon(){if(!SB.user)return;clearTimeout(SB.t);SB.t=setTimeout(syncNow,4000)}
+function acMsg(t){$('#acMsg').textContent=t}
+async function sbInit(){
+  const C=window.QG_CONFIG||{};if(!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY)return;
+  try{await new Promise((ok,no)=>{const x=document.createElement('script');x.src='vendor/supabase.js';x.onload=ok;x.onerror=no;document.head.appendChild(x)})}catch(e){return}
+  SB.c=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'qg-auth'}});
+  SB.c.auth.onAuthStateChange((ev,session)=>{const was=SB.user&&SB.user.id;SB.user=session?session.user:null;
+    if(ev==='PASSWORD_RECOVERY'){$('#acNew').hidden=false;show('settings');acMsg(tr('Choose a new password.'))}
+    sbStatus();if(SB.user&&SB.user.id!==was)setTimeout(syncNow,0)});
+  const{data}=await SB.c.auth.getSession();SB.user=data.session?data.session.user:null;sbStatus();if(SB.user)syncNow();
+  const em=()=>$('#acEmail').value.trim(),pw=()=>$('#acPw').value;
+  $('#acForm').onsubmit=async e=>{e.preventDefault();acMsg(tr('Signing in…'));const{error}=await SB.c.auth.signInWithPassword({email:em(),password:pw()});acMsg(error?error.message:'');if(!error)$('#acPw').value=''};
+  $('#acUp').onclick=async()=>{if(!em()||pw().length<8){acMsg(tr('Enter your email and a password of at least 8 characters.'));return}acMsg(tr('Creating your account…'));
+    const{data,error}=await SB.c.auth.signUp({email:em(),password:pw(),options:{emailRedirectTo:location.origin+location.pathname}});
+    acMsg(error?error.message:data.session?'':tr('Check your email and tap the link to confirm your account, then sign in here.'))};
+  $('#acForgot').onclick=async()=>{if(!em()){acMsg(tr('Enter your email first.'));return}const{error}=await SB.c.auth.resetPasswordForEmail(em(),{redirectTo:location.origin+location.pathname});acMsg(error?error.message:tr('If that email has an account, a reset link is on its way.'))};
+  $('#acNew').onsubmit=async e=>{e.preventDefault();const{error}=await SB.c.auth.updateUser({password:$('#acPw2').value});acMsg(error?error.message:tr('Password changed.'));if(!error){$('#acNew').hidden=true;$('#acPw2').value='';sbStatus()}};
+  $('#acSync').onclick=()=>syncNow();
+  $('#acOut').onclick=async()=>{clearTimeout(SB.t);await syncNow();await SB.c.auth.signOut();acMsg(tr('Signed out. Your progress stays on this device.'))};
+  $('#acDel').onclick=async()=>{if(!confirm(tr('Delete your account and its synced progress? Progress on this device stays. This cannot be undone.')))return;
+    const{error}=await SB.c.rpc('delete_my_account');if(error){acMsg(error.message);return}await SB.c.auth.signOut({scope:'local'});acMsg(tr('Your account was deleted.'))};
+  addEventListener('online',()=>syncNow());
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&SB.user){clearTimeout(SB.t);syncNow()}else if(SB.user)syncSoon()});
+}
+sbInit();
 
 // ---------- home ----------
 function gambitKey(){let p=new Pos();for(const u of['d2d4','d7d5','c2c4'])p=p.playUci(u);return p.key()}
@@ -1092,7 +1162,7 @@ document.querySelectorAll('#setSide button').forEach(b=>b.onclick=()=>{setSide(b
 $('#setExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='queens-gambit-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('#setImport').onclick=()=>$('#setFile').click();
 $('#setFile').onchange=async()=>{const f=$('#setFile').files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d!=='object'||!d.cards)throw 0;if(!confirm(tr('Replace the progress on this device with the file?')))return;localStorage.setItem('qg1',JSON.stringify(d));location.reload()}catch(e){alert(tr("That file is not a Queen's Gambit Trainer backup."))}};
-$('#setReset').onclick=()=>{if(confirm(tr('Reset all progress on this device? This cannot be undone.'))){localStorage.removeItem('qg1');location.reload()}};
+$('#setReset').onclick=async()=>{if(confirm(tr(SB.user?'Reset all progress on this device and in your account? This cannot be undone.':'Reset all progress on this device? This cannot be undone.'))){if(SB.user){try{await SB.c.from('qg_progress').delete().eq('user_id',SB.user.id)}catch(e){}}localStorage.removeItem('qg1');location.reload()}};
 // sounds: short synthesised clicks, no audio files
 let AC=null;
 function snd(kind){
