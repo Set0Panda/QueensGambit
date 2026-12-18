@@ -191,6 +191,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
 .xtools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 6px;font-size:13px}.xtools a{color:var(--acc);white-space:nowrap;text-decoration:none;font-weight:600}
 .mv .rep{margin-left:6px;color:var(--ok);font-weight:700}
 .fbbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fbbtns .ghost{padding:6px 10px;font-size:13.5px}
+.chiplbl{flex-basis:100%;font-size:12.5px;font-weight:700;color:var(--mute);margin:4px 0 -2px}
 .acform{display:grid;gap:8px;margin:8px 0}.acbtns{display:flex;gap:8px;flex-wrap:wrap}.acbtns .big{flex:1 1 100%}.acbtns .ghost{flex:1}#acMsg:empty{display:none}.acswitch{border:1px solid var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px}#acCap:empty{display:none}#acCap{min-height:65px}#acMsg{margin:4px 0 8px}
 #hSync.ok svg{stroke:var(--ok)}#hSync.bad svg{stroke:var(--bad)}#hSync.busy svg{opacity:.5}
 @media (max-width:430px){#hLangTxt{font-size:0}#hLangTxt::after{content:attr(data-s);font-size:14px}.ib.lng{padding:0 12px 0 10px}}
@@ -852,7 +853,10 @@ const LESSONS=[
 const pb=Board('#pBoard','#pArrows',{});let P={l:0,i:0,pos:[],sans:[],moves:[]};
 function pOpen(l){
   P.l=l;S.read[l]=1;save();const L=LESSONS[l];P.moves=L.m.split(' ');P.pos=[new Pos()];P.sans=[];for(const u of P.moves){const p=P.pos[P.pos.length-1],m=p.uciMove(u);P.sans.push(p.san(m));P.pos.push(p.push(m))}
-  $('#pChips').innerHTML=LESSONS.map((x,i)=>`<button class="chip${i===l?' on':''}" data-i="${i}">${esc(tr(x.t).replace(/^(Trap|Trampa): (.)/,(m,a,c)=>'⚠ '+c.toUpperCase()))}</button>`).join('');chipShow('#pChips');
+  { // plans first, then the traps under their own small heading (their titles drop the "Trap:" prefix)
+    const isTrap=x=>/^Trap: /.test(x.t),chip=(x,i)=>`<button class="chip${i===l?' on':''}" data-i="${i}">${esc(tr(x.t).replace(/^(Trap|Trampa): (.)/,(m,a,c)=>c.toUpperCase()))}</button>`;
+    const plans=LESSONS.map((x,i)=>isTrap(x)?'':chip(x,i)).join(''),traps=LESSONS.map((x,i)=>isTrap(x)?chip(x,i):'').join('');
+    $('#pChips').innerHTML=plans+(traps?'<span class="chiplbl">'+tr('Traps')+'</span>'+traps:'')}chipShow('#pChips');
   $('#pChips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>pOpen(+b.dataset.i));
   $('#pTitle').textContent=tr(L.t);$('#pText').innerHTML=L.p.map(x=>`<p>${esc(tr(x))}</p>`).join('');pb.flip(S.side==='b');pAt(P.moves.length);
 }
