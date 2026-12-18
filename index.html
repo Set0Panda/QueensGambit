@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.23">
+<meta name="build" content="2026-12-18.24">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -185,6 +185,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
 .newsback{position:fixed;inset:0;z-index:50;background:rgba(6,12,8,.72);display:grid;place-items:center;padding:16px}.newsback[hidden]{display:none}
 .newscard{background:var(--bg2,#1d3324);border:1px solid var(--line);border-radius:18px;padding:18px 18px 14px;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .newscard h2{margin:0 0 6px}.newscard h3{font-size:13px;color:var(--mute);margin:12px 0 4px;font-weight:600}.newscard ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.45}.newscard .big{width:100%;margin-top:14px}
+.linkbtn{background:none;border:0;padding:0;color:var(--acc);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 .acform{display:grid;gap:8px;margin:8px 0}.acbtns{display:flex;gap:8px;flex-wrap:wrap}.acbtns .big{flex:1 1 100%}.acbtns .ghost{flex:1}#acMsg:empty{display:none}.acswitch{border:1px solid var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px}#acCap:empty{display:none}#acCap{min-height:65px}#acMsg{margin:4px 0 8px}
 #hSync.ok svg{stroke:var(--ok)}#hSync.bad svg{stroke:var(--bad)}#hSync.busy svg{opacity:.5}
 @media (max-width:430px){#hLangTxt{font-size:0}#hLangTxt::after{content:attr(data-s);font-size:14px}.ib.lng{padding:0 12px 0 10px}}
@@ -423,9 +424,9 @@ d.textContent=(/^es/i.test(navigator.language||'')?'La app no pudo arrancar en e
 window.addEventListener('error',function(e){if(!window.QG_OK&&e.message)window.QG_ERR(e.message)});
 window.addEventListener('load',function(){setTimeout(function(){if(!window.QG_OK)window.QG_ERR('startup did not finish')},4000)});
 </script>
-<script src="config.js?b=2026-12-18.23"></script>
+<script src="config.js?b=2026-12-18.24"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.23"></script>
+<script src="js/es.js?b=2026-12-18.24"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -651,7 +652,7 @@ function dStep(){
   let nm=null;for(const kk of [k])if(T[kk]&&T[kk].name)nm=T[kk].name;
   $('#dName').textContent=nm?ON(nm):tr("Queen's Gambit");$('#dLine').textContent=sL(lineText(D.path));
   const ends=myTurn(k)?!goodMoves(k).length:!oppMoves(k).length;
-  if(ends||D.path.length>=24){D.done=true;db.enable(false);fb('info','<b>'+tr('End of the line.')+'</b> '+tr(D.path.length>=24?"Twelve moves deep: that's the end of the drilled repertoire here.":n&&n.moves.some(m=>m.n>=25)?"That's as deep as the trainer's data goes in this line; Explore and Play Stockfish can take you further.":'Masters scatter here, so this is where book knowledge ends and plans take over.')+(n&&n.ev?' '+tr('Stockfish: {0}.',evStr(n.ev)):'')+' '+tr('Press <b>Next line</b>.'));dStats();return}
+  if(ends||D.path.length>=26){D.done=true;db.enable(false);fb('info','<b>'+tr('End of the line.')+'</b> '+tr(D.path.length>=26?"Thirteen moves deep: that's the end of the drilled repertoire here.":n&&n.moves.some(m=>m.n>=25)?"That's as deep as the trainer's data goes in this line; Explore and Play Stockfish can take you further.":'Masters scatter here, so this is where book knowledge ends and plans take over.')+(n&&n.ev?' '+tr('Stockfish: {0}.',evStr(n.ev)):'')+' '+tr('Press <b>Next line</b>.'));dStats();return}
   if(myTurn(k)){db.enable(true);D.tries=0;D.missed=false;if(!D.path.length||!D.fbKeep)fb('info',tr('Your move as {0}.',tr(S.side==='w'?'White':'Black')));D.fbKeep=false}
   else{db.enable(false);setTimeout(()=>{if(D.key!==k)return;const m=pickOpp(k);D.oppSeq[D.path.length]=m.u;D.fbKeep=true;advance(m.u)},450)}
 }
@@ -662,12 +663,16 @@ function pickOpp(k){
 }
 function advance(u){sndFor(D.pos,u);D.pos=D.pos.playUci(u);D.path.push(u);D.key=D.pos.key();dStep()}
 function grade(k,right){
-  practised();
+  practised();{const t=today();if(!S.today||S.today.day!==t)S.today={day:t,n:0};S.today.n++}
   const c=S.cards[k]||{b:0,due:0,n:0,ok:0};c.n++;
   if(right){c.ok++;c.b=Math.min(5,c.b+1);c.due=Date.now()+DAYS[c.b]*DAY}else{c.b=0;c.due=Date.now()}
   S.cards[k]=c;save();
 }
+function dUndoSlip(){const z=D.slip;if(!z||z.k!==D.key)return;D.slip=null;
+  if(z.c)S.cards[z.k]=z.c;else delete S.cards[z.k];D.sess=z.sess;if(S.today&&S.today.n>0)S.today.n--;save();
+  D.tries=0;D.missed=false;db.set(D.pos,{lm:D.path[D.path.length-1]});db.enable(true);dStats();fb('info',tr('Undone. Your move as {0}.',tr(S.side==='w'?'White':'Black')))}
 function dMove(u){
+  if(D.slip&&D.slip.k!==D.key)D.slip=null;
   const k=D.key,n=T[k],good=goodMoves(k),hit=good.find(m=>m.u===u),tot=n.w+n.d+n.b;
   const mv=n.moves.find(m=>m.u===u);const san=sL(mv?mv.s:D.pos.san(D.pos.uciMove(u)));
   if(hit){
@@ -678,9 +683,10 @@ function dMove(u){
     D.fbKeep=true;db.set(D.pos,{lm:D.path[D.path.length-1],arrows:[[u,'g']]});
     if(Q&&k===Q.items[Q.i].k){D.done=true;db.enable(false);const e=$('#dFb');e.innerHTML+=' '+tr(Q.i<Q.items.length-1?'Press Next position.':'That was the last one: press Next position to finish.')}else setTimeout(()=>advance(u),350);
   }else{
-    snd('bad');if(D.tries===0){grade(k,false);D.sess[1]++}D.tries++;D.missed=true;
+    snd('bad');if(D.tries===0){D.slip={k,c:S.cards[k]?Object.assign({},S.cards[k]):null,sess:D.sess.slice()};grade(k,false);D.sess[1]++}else D.slip=null;D.tries++;D.missed=true;
     const best=good[0];const why=mv?tr('{0} is played in only {1}% of master games',esc(san),pct(mv.n,tot))+(evOf(mv.to)?' (Stockfish '+evStr(evOf(mv.to))+')':'')+'.':tr("{0} isn't in the masters book here.",esc(san));
-    fb('bad','<b>✗ '+tr('Not the move.')+'</b> '+why+' '+tr('Masters play {0}','<b>'+esc(good.map(m=>sL(m.s)).join(tr(' or ')))+'</b>')+(best&&evOf(best.to)?' (Stockfish '+evStr(evOf(best.to))+')':'')+'. '+tr('Try it on the board.'));
+    fb('bad','<b>✗ '+tr('Not the move.')+'</b> '+why+' '+tr('Masters play {0}','<b>'+esc(good.map(m=>sL(m.s)).join(tr(' or ')))+'</b>')+(best&&evOf(best.to)?' (Stockfish '+evStr(evOf(best.to))+')':'')+'. '+tr('Try it on the board.')+(D.slip&&D.slip.k===k?' <button class="linkbtn" id="dSlip">'+tr('Mis-tap? Undo')+'</button>':''));
+    const sb=$('#dSlip');if(sb)sb.onclick=dUndoSlip;
     db.set(D.pos,{lm:D.path[D.path.length-1],arrows:good.map(m=>[m.u,'g'])});
   }
   dStats();
@@ -1180,7 +1186,7 @@ async function sbInit(){
 sbInit();
 
 // ---------- what's new ----------
-const NEWS=[{"id": "2026-12-18c", "date": "2026-12-18", "en": ["<b>Deeper opening lines.</b> The main lines now run to move 9–13 instead of about move 5: 4,583 master positions in all, 1,892 to learn as White.", "Lines you already practised are all still there, with your progress."], "es": ["<b>Líneas de apertura más profundas.</b> Las líneas principales llegan ahora hasta la jugada 9–13 en lugar de la 5: 4.583 posiciones de maestros en total, 1.892 para aprender con blancas.", "Las líneas que ya practicaste siguen ahí, con tu progreso."]}, {"id": "2026-12-18b", "date": "2026-12-18", "en": ["<b>My games is clearer.</b> A results card explains what leaving the book means, with buttons to practise those positions as White or as Black, one at a time.", "The home screen now shows positions due for your other colour.", "<b>Master games start in guess mode.</b> Tap Show the moves to see the game.", "Works in older phone browsers, and shows a message instead of a dead page if something goes wrong."], "es": ["<b>Mis partidas es más claro.</b> Una tarjeta explica qué significa salir del libro, con botones para practicar esas posiciones con blancas o con negras, una a una.", "La pantalla de inicio muestra las posiciones pendientes de tu otro color.", "<b>Las partidas de maestros empiezan en modo adivinar.</b> Toca Ver las jugadas para ver la partida.", "Funciona en navegadores de móvil más antiguos y muestra un aviso en lugar de una página sin respuesta si algo falla."]}, {"id": "2026-12-18a", "date": "2026-12-18", "en": ["<b>Sign in to sync</b> your progress between phone and computer (top right of the home screen).", "<b>My games:</b> fetch your Lichess and Chess.com games and see where you left the master book.", "Install it on a computer, with shortcuts to Drill, Play, Explore and My games.", "Spanish, and a setup step before each game against Stockfish."], "es": ["<b>Inicia sesión para sincronizar</b> tu progreso entre el móvil y el ordenador (arriba a la derecha en el inicio).", "<b>Mis partidas:</b> trae tus partidas de Lichess y Chess.com y mira dónde saliste del libro de los maestros.", "Instálala en el ordenador, con accesos directos a Practicar, Jugar, Explorar y Mis partidas.", "Español, y un paso de preparación antes de cada partida contra Stockfish."]}];
+const NEWS=[{"id": "2026-12-18d", "date": "2026-12-18", "en": ["<b>Mis-tap? Undo.</b> If a wrong drill move was a slip of the finger, undo it so it doesn't count as a miss.", "The home screen shows how many positions you've practised today.", "Drill lines now go up to 13 moves deep, to match the deeper data."], "es": ["<b>¿Toque erróneo? Deshacer.</b> Si una jugada equivocada en la práctica fue un error del dedo, deshazla para que no cuente como fallo.", "La pantalla de inicio muestra cuántas posiciones has practicado hoy.", "Las líneas de práctica llegan ahora hasta 13 jugadas, como los datos más profundos."]}, {"id": "2026-12-18c", "date": "2026-12-18", "en": ["<b>Deeper opening lines.</b> The main lines now run to move 9–13 instead of about move 5: 4,583 master positions in all, 1,892 to learn as White.", "Lines you already practised are all still there, with your progress."], "es": ["<b>Líneas de apertura más profundas.</b> Las líneas principales llegan ahora hasta la jugada 9–13 en lugar de la 5: 4.583 posiciones de maestros en total, 1.892 para aprender con blancas.", "Las líneas que ya practicaste siguen ahí, con tu progreso."]}, {"id": "2026-12-18b", "date": "2026-12-18", "en": ["<b>My games is clearer.</b> A results card explains what leaving the book means, with buttons to practise those positions as White or as Black, one at a time.", "The home screen now shows positions due for your other colour.", "<b>Master games start in guess mode.</b> Tap Show the moves to see the game.", "Works in older phone browsers, and shows a message instead of a dead page if something goes wrong."], "es": ["<b>Mis partidas es más claro.</b> Una tarjeta explica qué significa salir del libro, con botones para practicar esas posiciones con blancas o con negras, una a una.", "La pantalla de inicio muestra las posiciones pendientes de tu otro color.", "<b>Las partidas de maestros empiezan en modo adivinar.</b> Toca Ver las jugadas para ver la partida.", "Funciona en navegadores de móvil más antiguos y muestra un aviso en lugar de una página sin respuesta si algo falla."]}, {"id": "2026-12-18a", "date": "2026-12-18", "en": ["<b>Sign in to sync</b> your progress between phone and computer (top right of the home screen).", "<b>My games:</b> fetch your Lichess and Chess.com games and see where you left the master book.", "Install it on a computer, with shortcuts to Drill, Play, Explore and My games.", "Spanish, and a setup step before each game against Stockfish."], "es": ["<b>Inicia sesión para sincronizar</b> tu progreso entre el móvil y el ordenador (arriba a la derecha en el inicio).", "<b>Mis partidas:</b> trae tus partidas de Lichess y Chess.com y mira dónde saliste del libro de los maestros.", "Instálala en el ordenador, con accesos directos a Practicar, Jugar, Explorar y Mis partidas.", "Español, y un paso de preparación antes de cada partida contra Stockfish."]}];
 function newsShow(){const L=LANG==='es'?'es':'en';
   $('#newsBody').innerHTML=NEWS.map(n=>'<h3>'+new Date(n.date+'T12:00').toLocaleDateString(LANG,{day:'numeric',month:'long',year:'numeric'})+'</h3><ul>'+n[L].map(x=>'<li>'+x+'</li>').join('')+'</ul>').join('');
   $('#newsBack').hidden=false;$('#newsOk').focus();S.newsSeen=NEWS[0].id;saveLocal()}
@@ -1199,7 +1205,7 @@ function renderHome(){
   const save_=D;D={startKey:gambitKey()};const tg=drillTargets();D=save_;
   const now=Date.now(),learned=tg.filter(k=>card(k)&&card(k).b>=2).length,due=tg.filter(k=>card(k)&&card(k).due<=now).length,seen=tg.filter(k=>card(k)).length;
   const st=streakNow();
-  $('#hStats').innerHTML=[tr('★ {0}/{1} learned',learned,tg.length),st?tr(st>1?'🔥 {0} days':'🔥 {0} day',st):'',due?tr(due===1?'one|{0} due':'{0} due',due):''].filter(Boolean).join('<span class="sep">·</span>');
+  $('#hStats').innerHTML=[tr('★ {0}/{1} learned',learned,tg.length),S.today&&S.today.day===today()&&S.today.n?tr('✓ {0} today',S.today.n):'',st?tr(st>1?'🔥 {0} days':'🔥 {0} day',st):'',due?tr(due===1?'one|{0} due':'{0} due',due):''].filter(Boolean).join('<span class="sep">·</span>');
   $('#hGoTxt').textContent=tr(!seen?'go|Start':due?'go|Review':'go|Drill');
   $('#hGoBadge').hidden=!due;$('#hGoBadge').textContent=due;
   const oc=S.side==='w'?'b':'w',odue=Object.entries(S.cards).filter(([k,c])=>T[k]&&T[k].fen.split(' ')[1]===oc&&c.due<=now).length;

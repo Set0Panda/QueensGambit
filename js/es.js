@@ -103,7 +103,7 @@ const ES={
 // drill
 "Whole Queen's Gambit":"Todo el Gambito de Dama",
 "End of the line.":"Fin de la línea.",
-"Twelve moves deep: that's the end of the drilled repertoire here.":"Doce jugadas de profundidad: aquí termina el repertorio que se practica.",
+"Thirteen moves deep: that's the end of the drilled repertoire here.":"Trece jugadas de profundidad: aquí termina el repertorio que se practica.",
 "That's as deep as the trainer's data goes in this line; Explore and Play Stockfish can take you further.":"Hasta aquí llegan los datos del entrenador en esta línea; Explorar y Jugar contra Stockfish te llevan más lejos.",
 "Masters scatter here, so this is where book knowledge ends and plans take over.":"Aquí los maestros se dispersan: termina la teoría y empiezan los planes.",
 "Stockfish: {0}.":"Stockfish: {0}.",
@@ -240,6 +240,7 @@ const ES={
 "Last fetched {0}. Fetch again to add new games.":"Última búsqueda: {0}. Busca de nuevo para añadir partidas nuevas.",
 "Fetch new games":"Buscar partidas nuevas",
 "What's new":"Novedades","Recent changes to the app.":"Cambios recientes en la app.","Got it":"Entendido",
+"Mis-tap? Undo":"¿Toque erróneo? Deshacer","Undone. Your move as {0}.":"Deshecho. Te toca con {0}.","✓ {0} today":"✓ {0} hoy",
 // lessons
 "Why 2.c4?":"¿Por qué 2.c4?",
 "White offers the c-pawn to pull Black's d-pawn away from the centre. If Black takes, White's e- and d-pawns can take over the middle of the board.":"Las Blancas ofrecen el peón c para alejar del centro el peón d de las Negras. Si las Negras capturan, los peones e y d de las Blancas pueden adueñarse del centro del tablero.",
