@@ -25,6 +25,7 @@ Moves slide on the board. The drill has Retry line, a list of your trickiest pos
 1. SQL Editor -> New query -> paste all of `supabase/schema.sql` -> Run (safe to run again). It creates one `qg_progress` row per person, which row-level security lets only its owner read or change.
 2. Authentication -> URL Configuration: set Site URL to `https://set0panda.github.io/QueensGambit/` and add it to Redirect URLs (for confirmation and password-reset links).
 3. Put the Project URL and the anon public key (Project Settings -> API) in `config.js`. Never the service_role key.
+4. Sign-up protection: in Cloudflare Turnstile, use a site whose hostnames include `set0panda.github.io` (Habit Tracker's site already does). Put its site key in `config.js` as `CAPTCHA_SITE_KEY`, and its secret key in Supabase -> Authentication -> Attack Protection with CAPTCHA switched on (provider Turnstile). Sign in, sign up and password reset then show the check.
 
 Merging never loses practice: for each drill position the copy with more attempts wins, records and guess counts keep the higher figure, lessons read combine, and the newer My games fetch wins. Sound, language, side and an unfinished game stay per device. The Supabase client (`vendor/supabase.js`, supabase-js, MIT licence) is bundled so nothing loads from a CDN, and only loads when sync is set up.
 

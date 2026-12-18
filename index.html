@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.10">
+<meta name="build" content="2026-12-18.11">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -181,7 +181,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
 .mconn{display:flex;gap:8px;flex-wrap:wrap}.mconn input{flex:1 1 150px;min-width:0}.mconn .big{flex:1 1 100%}
 .msum{display:grid;gap:4px;margin:10px 0;font-size:13.5px}.msum .ln{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}.msum .ln span:last-child{color:var(--mute);white-space:nowrap}
 .grow .won{color:var(--ok)}.grow .lost{color:var(--bad)}.grow .dev{color:var(--acc)}
-.acform{display:grid;gap:8px;margin:8px 0}.acbtns{display:flex;gap:8px;flex-wrap:wrap}.acbtns .big{flex:1 1 100%}.acbtns .ghost{flex:1}#acMsg:empty{display:none}#acMsg{margin:4px 0 8px}
+.acform{display:grid;gap:8px;margin:8px 0}.acbtns{display:flex;gap:8px;flex-wrap:wrap}.acbtns .big{flex:1 1 100%}.acbtns .ghost{flex:1}#acMsg:empty{display:none}#acCap:empty{display:none}#acCap{min-height:65px}#acMsg{margin:4px 0 8px}
 .ib.lng{width:auto;padding:0 14px 0 11px;gap:7px;display:flex;border-radius:999px;font:700 14px/1 Inter,sans-serif}
 body.home .app{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #offTxt:not(:empty)+.cred::before{content:" · "}
@@ -277,6 +277,7 @@ details.note[open] summary{margin-bottom:4px}
         <form id="acForm" class="acform" autocomplete="on">
           <input class="search" id="acEmail" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required>
           <input class="search" id="acPw" type="password" autocomplete="current-password" placeholder="Password (8+ characters)" aria-label="Password" minlength="8" required>
+          <div id="acCap"></div>
           <div class="acbtns"><button class="big" id="acIn" type="submit">Sign in</button><button class="ghost" id="acUp" type="button">Create account</button><button class="ghost" id="acForgot" type="button">Forgot password</button></div>
         </form>
         <form id="acNew" class="acform" hidden><input class="search" id="acPw2" type="password" autocomplete="new-password" placeholder="New password (8+ characters)" aria-label="New password" minlength="8" required><div class="acbtns"><button class="big" type="submit">Set new password</button></div></form>
@@ -403,7 +404,7 @@ details.note[open] summary{margin-bottom:4px}
 
 <script src="config.js"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.10"></script>
+<script src="js/es.js?b=2026-12-18.11"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -1074,7 +1075,7 @@ function mergeSync(a,b){ // a: this device, b: your account. Never loses practic
   const ma=a.mine||{games:[]},mb=b.mine||{games:[]},m=(ma.at||0)>=(mb.at||0)?ma:mb,other=m===ma?mb:ma,ev=new Map((other.games||[]).filter(g=>g.ev).map(g=>[g.id,g.ev]));
   o.mine={...m,games:(m.games||[]).map(g=>!g.ev&&ev.has(g.id)?{...g,ev:ev.get(g.id)}:g)};
   return o}
-function sbStatus(){const box=$('#acct');if(!box||!SB.c)return;box.hidden=false;const u=SB.user;
+function sbStatus(){const box=$('#acct');if(!box||!SB.c)return;box.hidden=false;const u=SB.user;if(!u&&typeof cur!=='undefined'&&cur==='settings'&&CAP.id==null)capShow();
   $('#acForm').hidden=!!u||!$('#acNew').hidden;$('#acSync').hidden=$('#acOut').hidden=$('#acDelRow').hidden=!u;
   $('#acTxt').textContent=u?tr('Signed in as {0}.',u.email)+' '+(SB.busy?tr('Syncing…'):SB.err?tr('Sync failed: {0}',SB.err):SB.at?tr('Synced at {0}.',new Date(SB.at).toLocaleTimeString(LANG,{hour:'2-digit',minute:'2-digit'})):''):tr('Sign in to keep your progress in sync on all your devices.')}
 async function syncNow(){
@@ -1092,6 +1093,16 @@ async function syncNow(){
   SB.busy=false;sbStatus();if(SB.again){SB.again=false;syncSoon()}}
 function syncSoon(){if(!SB.user)return;clearTimeout(SB.t);SB.t=setTimeout(syncNow,4000)}
 function acMsg(t){$('#acMsg').textContent=t}
+// sign-up protection: Cloudflare Turnstile, only when a site key is in config.js (and switched on in Supabase)
+const CAP={key:(window.QG_CONFIG||{}).CAPTCHA_SITE_KEY||'',tok:'',id:null,load:null};
+function capLoad(){return CAP.load||(CAP.load=new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';x.onload=ok;x.onerror=()=>{CAP.load=null;no()};document.head.appendChild(x)}))}
+async function capShow(){if(!CAP.key||SB.user)return;const box=$('#acCap');CAP.tok='';
+  try{await capLoad()}catch(e){box.innerHTML=`<div class="sub">${tr('The security check could not load. Check your connection.')}</div>`;return}
+  if(CAP.id!=null){try{turnstile.reset(CAP.id)}catch(e){}return}
+  box.innerHTML='';CAP.id=turnstile.render(box,{sitekey:CAP.key,theme:'dark',language:LANG,callback:t=>{CAP.tok=t},'expired-callback':()=>{CAP.tok=''},'error-callback':()=>{CAP.tok=''}})}
+function capNext(){CAP.tok='';if(CAP.id!=null)try{turnstile.reset(CAP.id)}catch(e){}} // each token works once
+function capMissing(){if(CAP.key&&!CAP.tok){acMsg(tr('Complete the security check first.'));return true}return false}
+const capErr=m=>/captcha/i.test(m||'')?tr('The security check failed or expired. Try it again.'):m;
 async function sbInit(){
   const C=window.QG_CONFIG||{};if(!C.SUPABASE_URL||!C.SUPABASE_ANON_KEY)return;
   try{await new Promise((ok,no)=>{const x=document.createElement('script');x.src='vendor/supabase.js';x.onload=ok;x.onerror=no;document.head.appendChild(x)})}catch(e){return}
@@ -1101,14 +1112,14 @@ async function sbInit(){
     sbStatus();if(SB.user&&SB.user.id!==was)setTimeout(syncNow,0)});
   const{data}=await SB.c.auth.getSession();SB.user=data.session?data.session.user:null;sbStatus();if(SB.user)syncNow();
   const em=()=>$('#acEmail').value.trim(),pw=()=>$('#acPw').value;
-  $('#acForm').onsubmit=async e=>{e.preventDefault();acMsg(tr('Signing in…'));const{error}=await SB.c.auth.signInWithPassword({email:em(),password:pw()});acMsg(error?error.message:'');if(!error)$('#acPw').value=''};
-  $('#acUp').onclick=async()=>{if(!em()||pw().length<8){acMsg(tr('Enter your email and a password of at least 8 characters.'));return}acMsg(tr('Creating your account…'));
-    const{data,error}=await SB.c.auth.signUp({email:em(),password:pw(),options:{emailRedirectTo:location.origin+location.pathname}});
-    acMsg(error?error.message:data.session?'':tr('Check your email and tap the link to confirm your account, then sign in here.'))};
-  $('#acForgot').onclick=async()=>{if(!em()){acMsg(tr('Enter your email first.'));return}const{error}=await SB.c.auth.resetPasswordForEmail(em(),{redirectTo:location.origin+location.pathname});acMsg(error?error.message:tr('If that email has an account, a reset link is on its way.'))};
+  $('#acForm').onsubmit=async e=>{e.preventDefault();if(capMissing())return;acMsg(tr('Signing in…'));const{error}=await SB.c.auth.signInWithPassword({email:em(),password:pw(),options:{captchaToken:CAP.tok||undefined}});capNext();acMsg(error?capErr(error.message):'');if(!error)$('#acPw').value=''};
+  $('#acUp').onclick=async()=>{if(!em()||pw().length<8){acMsg(tr('Enter your email and a password of at least 8 characters.'));return}if(capMissing())return;acMsg(tr('Creating your account…'));
+    const{data,error}=await SB.c.auth.signUp({email:em(),password:pw(),options:{emailRedirectTo:location.origin+location.pathname,captchaToken:CAP.tok||undefined}});capNext();
+    acMsg(error?capErr(error.message):data.session?'':tr('Check your email and tap the link to confirm your account, then sign in here.'))};
+  $('#acForgot').onclick=async()=>{if(!em()){acMsg(tr('Enter your email first.'));return}if(capMissing())return;const{error}=await SB.c.auth.resetPasswordForEmail(em(),{redirectTo:location.origin+location.pathname,captchaToken:CAP.tok||undefined});capNext();acMsg(error?capErr(error.message):tr('If that email has an account, a reset link is on its way.'))};
   $('#acNew').onsubmit=async e=>{e.preventDefault();const{error}=await SB.c.auth.updateUser({password:$('#acPw2').value});acMsg(error?error.message:tr('Password changed.'));if(!error){$('#acNew').hidden=true;$('#acPw2').value='';sbStatus()}};
   $('#acSync').onclick=()=>syncNow();
-  $('#acOut').onclick=async()=>{clearTimeout(SB.t);await syncNow();await SB.c.auth.signOut();acMsg(tr('Signed out. Your progress stays on this device.'))};
+  $('#acOut').onclick=async()=>{clearTimeout(SB.t);await syncNow();await SB.c.auth.signOut();acMsg(tr('Signed out. Your progress stays on this device.'));capShow()};
   $('#acDel').onclick=async()=>{if(!confirm(tr('Delete your account and its synced progress? Progress on this device stays. This cannot be undone.')))return;
     const{error}=await SB.c.rpc('delete_my_account');if(error){acMsg(error.message);return}await SB.c.auth.signOut({scope:'local'});acMsg(tr('Your account was deleted.'))};
   addEventListener('online',()=>syncNow());
@@ -1146,7 +1157,7 @@ $('#hGo').onclick=()=>{S.drillFrom=null;save();$('#tDrill').click()};
 $('#hSwap').onclick=()=>setSide(S.side==='w'?'b':'w');
 $('#hResume').onclick=()=>{show('play');ENG.start();if(GM.path&&!GM.over)return;gResume()};
 $('#hSound').onclick=()=>{S.sound=!S.sound;save();renderHome();if(S.sound)snd('move')};
-$('#hSet').onclick=()=>{show('settings');renderSettings()};
+$('#hSet').onclick=()=>{show('settings');renderSettings();if(SB.c&&!SB.user)capShow()};
 function renderSettings(){
   $('#setSound').classList.toggle('on',S.sound);$('#setCoords').classList.toggle('on',S.coords);$('#setEval').classList.toggle('on',S.showEval);
   document.querySelectorAll('#setSide button').forEach(b=>b.classList.toggle('on',b.dataset.side===S.side));

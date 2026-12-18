@@ -211,6 +211,9 @@ const ES={
 "Delete your account and its synced progress? Progress on this device stays. This cannot be undone.":"¿Eliminar tu cuenta y su progreso sincronizado? El progreso de este dispositivo se mantiene. No se puede deshacer.",
 "Your account was deleted.":"Tu cuenta se eliminó.",
 "Reset all progress on this device and in your account? This cannot be undone.":"¿Borrar todo el progreso de este dispositivo y de tu cuenta? No se puede deshacer.",
+"The security check could not load. Check your connection.":"No se pudo cargar la comprobación de seguridad. Revisa tu conexión.",
+"Complete the security check first.":"Completa primero la comprobación de seguridad.",
+"The security check failed or expired. Try it again.":"La comprobación de seguridad falló o caducó. Vuelve a intentarlo.",
 // lessons
 "Why 2.c4?":"¿Por qué 2.c4?",
 "White offers the c-pawn to pull Black's d-pawn away from the centre. If Black takes, White's e- and d-pawns can take over the middle of the board.":"Las Blancas ofrecen el peón c para alejar del centro el peón d de las Negras. Si las Negras capturan, los peones e y d de las Blancas pueden adueñarse del centro del tablero.",
