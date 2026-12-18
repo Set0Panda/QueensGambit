@@ -19,6 +19,8 @@ Moves slide on the board. The drill has Retry line, a list of your trickiest pos
 
 **Play Stockfish** opens on a setup step: choose your side, the strength and where to start, then press Start game. Starting over before you have made a move never counts as a loss.
 
+**My games:** enter a Lichess and/or Chess.com username (no sign-in) to fetch your recent public games: up to 300 from each site, Chess.com from the last 12 months. The trainer keeps the games where the Queen's Gambit was played, by you or against you, including transpositions (a game counts once it reaches a position of the trainer's tree). For each it shows where you left the master book and what masters play there, or where your opponent did, with a summary by line and the positions where you leave the book most. Positions where you left the book are added to your drill. Open any game in the game viewer, and run Stockfish over it on your device. Games are kept on the device only.
+
 **Languages:** English and Spanish (`js/es.js`). Spanish is picked automatically when the device is set to Spanish, with the English / Español button at the top right of the home screen, or in Settings › Language · Idioma. Spanish shows moves with Spanish piece letters (C, A, T, D, R) and translates opening names.
 
 **Phones:** every screen fits without scrolling the page. Board screens keep the board in place and scroll only the panel below it, buttons use short labels (Undo, Eval, Best…), and line and lesson chips swipe sideways.

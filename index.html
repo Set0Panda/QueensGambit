@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.8">
+<meta name="build" content="2026-12-18.9">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -71,7 +71,7 @@ body.home header.top{display:none}
 .prog{height:6px;border-radius:4px;background:rgba(0,0,0,.25);overflow:hidden;margin-top:5px}
 .prog i{display:block;height:100%;background:var(--ok)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles.t3{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 10px 12px;border-radius:16px;border:0;background:var(--card2);cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .1s,box-shadow .1s,background .15s;text-align:center}
 .tile:hover{background:#2b5d43}
 .tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
@@ -178,6 +178,9 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
 
 /* phone fit */
 .brand{display:contents}
+.mconn{display:flex;gap:8px;flex-wrap:wrap}.mconn input{flex:1 1 150px;min-width:0}.mconn .big{flex:1 1 100%}
+.msum{display:grid;gap:4px;margin:10px 0;font-size:13.5px}.msum .ln{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}.msum .ln span:last-child{color:var(--mute);white-space:nowrap}
+.grow .won{color:var(--ok)}.grow .lost{color:var(--bad)}.grow .dev{color:var(--acc)}
 .ib.lng{width:auto;padding:0 14px 0 11px;gap:7px;display:flex;border-radius:999px;font:700 14px/1 Inter,sans-serif}
 body.home .app{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #offTxt:not(:empty)+.cred::before{content:" · "}
@@ -192,7 +195,7 @@ details.note[open] summary{margin-bottom:4px}
  .split{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
  .split>div:first-child{flex:none}
  .bwrap{width:100%;max-width:max(250px,calc(100dvh - 330px));margin:0 auto}
- .split>.panel,#gList>.panel,#settings>.panel{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+ .split>.panel,#gList>.panel,#settings>.panel,#mine>.panel{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
  .split .moves{max-height:none}
 }
 @media(max-height:880px){
@@ -253,6 +256,7 @@ details.note[open] summary{margin-bottom:4px}
         <button class="tile sm" id="tDrill"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle class="fill" cx="12" cy="12" r="1.8"/></svg></span><b>Drill a line</b><em id="drillStat"></em></button>
         <button class="tile sm" id="tGames"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><b>Master games</b><em id="gamesStat"></em></button>
         <button class="tile sm" id="tPlans"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Plans &amp; traps</b><em id="plansStat"></em></button>
+        <button class="tile sm" id="tMine"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/></svg></span><b>My games</b><em id="mineStat"></em></button>
       </div>
       <p class="foot"><span id="offTxt"></span><span class="cred">Lichess masters database and Stockfish 19 · progress saved on this device</span></p>
     </div>
@@ -327,11 +331,23 @@ details.note[open] summary{margin-bottom:4px}
           <h2 id="vTitle"></h2><div class="sub" id="vSub"></div>
           <div class="evline"><span class="evnum" id="vEv">–</span><span class="sub" id="vEvTxt"></span></div>
           <div class="fb info" id="vFb" hidden></div>
+          <button class="ghost" id="vAnalyse" hidden style="margin-top:8px">Analyse with Stockfish</button>
           <svg class="graph" id="vGraph" viewBox="0 0 400 80" preserveAspectRatio="none"></svg>
           <div class="moves" id="vMoves"></div>
           <p class="note" id="vLink"></p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- MY GAMES -->
+  <section id="mine" hidden>
+    <div class="panel">
+      <div class="mconn"><input class="search" id="mLi" placeholder="Lichess username" aria-label="Lichess username" autocomplete="off" autocapitalize="off" spellcheck="false"><input class="search" id="mCc" placeholder="Chess.com username" aria-label="Chess.com username" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="big" id="mFetch">Fetch games</button></div>
+      <div class="sub" id="mStatus" aria-live="polite" style="margin-top:8px"></div>
+      <div id="mSum"></div>
+      <div class="glist" id="mRows"></div>
+      <p class="note">Only public games are read, straight from Lichess and Chess.com, with no sign-in. The games and their analysis stay on this device.</p>
     </div>
   </section>
 
@@ -374,7 +390,7 @@ details.note[open] summary{margin-bottom:4px}
 </div>
 
 <script src="js/chess.js"></script>
-<script src="js/es.js"></script>
+<script src="js/es.js?b=2026-12-18.9"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -478,10 +494,10 @@ function Board(id,arrId,opts){
 
 // ---------- screens ----------
 function chipShow(q){const c=$(q),o=c&&c.querySelector('.chip.on');if(o)setTimeout(()=>{if(c.scrollWidth>c.clientWidth)c.scrollLeft=Math.max(0,o.getBoundingClientRect().left-c.getBoundingClientRect().left+c.scrollLeft-12)})}
-const SCREENS=['home','explore','drill','games','plans','play','settings'];
+const SCREENS=['home','explore','drill','games','plans','play','settings','mine'];
 let depth=0; // history steps pushed since home
 function push(st){history.pushState(st,'');depth++}
-function show(s,fromBack){if(!fromBack&&s!=='home'&&s!==cur)push({s});SCREENS.forEach(x=>$('#'+x).hidden=x!==s);document.body.classList.toggle('home',s==='home');$('#title').textContent=tr(({explore:'Explore',drill:'Drill',games:'Master games',plans:'Plans & traps',play:'Play Stockfish',settings:'Settings'})[s]||'');$('#homeBtn').hidden=s==='home';window.scrollTo(0,0);cur=s;if(s==='home')renderHome()}
+function show(s,fromBack){if(!fromBack&&s!=='home'&&s!==cur)push({s});SCREENS.forEach(x=>$('#'+x).hidden=x!==s);document.body.classList.toggle('home',s==='home');$('#title').textContent=tr(({explore:'Explore',drill:'Drill',games:'Master games',plans:'Plans & traps',play:'Play Stockfish',settings:'Settings',mine:'My games'})[s]||'');$('#homeBtn').hidden=s==='home';window.scrollTo(0,0);cur=s;if(s==='home')renderHome()}
 let cur='home';
 $('#homeBtn').onclick=()=>{if(depth)history.go(-depth);else show('home',true)};
 function setSide(s){S.side=s;save();document.querySelectorAll('#sideSeg button,#setSide button').forEach(b=>b.classList.toggle('on',b.dataset.side===s));
@@ -673,9 +689,9 @@ function openGame(g,ply){
   push({g:g.id});
   $('#gList').hidden=true;$('#gView').hidden=false;
   V.g=g;S.lastGame=g.id;save();V.pos=[new Pos()];V.sans=[];V.moves=g.m.split(' ');for(const u of V.moves){const p=V.pos[V.pos.length-1],m=p.uciMove(u);V.sans.push(p.san(m));V.pos.push(p.push(m))}
-  V.guess=false;$('#vGuess').classList.remove('on');$('#vFb').hidden=true;vb.flip(S.side==='b');
+  V.guess=false;$('#vGuess').classList.remove('on');$('#vFb').hidden=true;vb.flip(g.mine?g.me==='b':S.side==='b');$('#vList').textContent=tr(g.mine?'My games':'All games');$('#vAnalyse').hidden=!g.mine||!!g.ev;
   $('#vTitle').textContent=`${g.w} – ${g.b}`;$('#vSub').textContent=[g.event,(g.date||'').replace(/\.\?\?/g,''),ON(g.name),g.r].filter(Boolean).join(' · ');
-  $('#vLink').innerHTML=tr('{0} for the full analysis board.',`<a href="https://lichess.org/${esc(g.id)}" target="_blank" rel="noopener">${tr('Open on Lichess')}</a>`);
+  $('#vLink').innerHTML=g.mine?`<a href="${esc(g.url)}" target="_blank" rel="noopener">${tr('Open on {0}',g.site==='cc'?'Chess.com':'Lichess')}</a>`+(g.dev?' · '+esc(mineDevText(g)):''):tr('{0} for the full analysis board.',`<a href="https://lichess.org/${esc(g.id)}" target="_blank" rel="noopener">${tr('Open on Lichess')}</a>`);
   vGraph();vAt(ply||0);
 }
 function vEv(i){const e=V.g.ev&&i>0?V.g.ev[i-1]:null;return e==null?null:typeof e==='string'?{mate:+e.slice(1)}:{cp:e}}
@@ -719,7 +735,7 @@ $('#vGuess').onclick=()=>{V.guess=!V.guess;$('#vGuess').classList.toggle('on',V.
 $('#vStart').onclick=()=>vAt(0);$('#vBack').onclick=()=>vAt(V.i-1);$('#vFwd').onclick=()=>vAt(V.i+1);$('#vEnd').onclick=()=>vAt(V.moves.length);
 $('#vExplore').onclick=()=>{show('explore');xb.flip(S.side==='b');xGo(V.moves.slice(0,V.i))};
 $('#vFlip').onclick=()=>{vb.flip(!vb.flipped);vAt(V.i)};
-function closeGame(){$('#gView').hidden=true;$('#gList').hidden=false;gListRender()}
+function closeGame(){$('#gView').hidden=true;$('#gList').hidden=false;if(V.g&&V.g.mine){show('mine',true);mRender();return}gListRender()}
 $('#vList').onclick=()=>history.back();
 window.addEventListener('popstate',()=>{
   depth=Math.max(0,depth-1);const st=history.state||{};
@@ -927,6 +943,109 @@ document.addEventListener('keydown',e=>{if(e.target.closest?.('input,select,text
   if(e.key==='Escape'&&cur!=='home'){e.preventDefault();$('#homeBtn').click();return}
   if(cur==='drill'){if(e.key==='Enter'||e.key==='n'){e.preventDefault();$('#dNext').click()}else if(e.key==='h')$('#dHint').click()}});
 
+// ---------- my games (Lichess and Chess.com) ----------
+S.mine??={li:'',cc:'',games:[],fetched:0};
+async function fetchT(url,opt={}){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);try{return await fetch(url,{...opt,signal:ac.signal})}finally{clearTimeout(tm)}}
+function sanUci(p,tok){ // one move in SAN to UCI, or null
+  const t=tok.replace(/[+#!?]/g,'').replace(/0/g,'O');const L=p.legal();
+  const dest=t.startsWith('O-O')?null:(t.match(/[a-h][1-8](?=(=?[NBRQ])?$)/)||[])[0];
+  for(const m of L){if(dest&&name(m[1])!==dest)continue;if(p.san(m).replace(/[+#]/g,'')===t)return uci(m)}return null}
+function pgnSans(pgn){const body=pgn.replace(/^\s*\[[^\]]*\]\s*$/gm,'').replace(/\{[^}]*\}/g,' ').replace(/\([^()]*\)/g,' ').replace(/\$\d+/g,' ');
+  return body.split(/\s+/).filter(x=>x&&!/^\d+\.+$/.test(x)&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x)).map(x=>x.replace(/^\d+\.+/,''))}
+const MINE_MAX=300;
+async function liFetch(u){
+  const r=await fetchT(`https://lichess.org/api/games/user/${encodeURIComponent(u)}?max=${MINE_MAX}&moves=true`,{headers:{Accept:'application/x-ndjson'}});
+  if(r.status===404)throw Error(tr('No Lichess player called {0}.',u));if(!r.ok)throw Error('Lichess '+r.status);
+  const lc=u.toLowerCase();
+  return(await r.text()).split('\n').filter(Boolean).map(l=>JSON.parse(l)).filter(g=>g.variant==='standard'&&!g.initialFen&&g.moves).map(g=>{
+    const W=g.players.white,K=g.players.black,nm=x=>x.user?x.user.name:x.aiLevel?'Stockfish '+x.aiLevel:'?',me=W.user&&W.user.id===lc?'w':'b';
+    return{site:'li',id:'li:'+g.id,url:`https://lichess.org/${g.id}${me==='b'?'/black':''}`,me,w:nm(W),b:nm(K),we:W.rating||'',be:K.rating||'',t:g.createdAt,speed:g.speed||'',
+      r:g.winner==='white'?'1-0':g.winner==='black'?'0-1':'½-½',sans:g.moves.split(' ')}})}
+async function ccFetch(u,msg){
+  const lc=u.toLowerCase(),r=await fetchT(`https://api.chess.com/pub/player/${encodeURIComponent(lc)}/games/archives`);
+  if(r.status===404||r.status===410)throw Error(tr('No Chess.com player called {0}.',u));if(!r.ok)throw Error('Chess.com '+r.status);
+  const arch=(await r.json()).archives||[],out=[];
+  for(let i=arch.length-1;i>=0&&i>=arch.length-12&&out.length<MINE_MAX;i--){
+    msg(tr('Fetching Chess.com games ({0})…',arch[i].split('/').slice(-2).reverse().join('/')));
+    const a=await fetchT(arch[i]);if(!a.ok)continue;
+    for(const g of((await a.json()).games||[]).reverse()){if(out.length>=MINE_MAX)break;
+      if(g.rules!=='chess'||!g.pgn||/\[SetUp "1"\]/.test(g.pgn))continue;
+      const me=g.white.username.toLowerCase()===lc?'w':'b',res=x=>x.result==='win';
+      out.push({site:'cc',id:'cc:'+(g.uuid||g.url),url:g.url,me,w:g.white.username,b:g.black.username,we:g.white.rating||'',be:g.black.rating||'',t:g.end_time*1000,speed:g.time_class||'',
+        r:res(g.white)?'1-0':res(g.black)?'0-1':'½-½',sans:pgnSans(g.pgn)})}}
+  return out}
+// a game counts if it reaches a position of the trainer's Queen's Gambit tree (so transpositions count too)
+function mineCheck(g){
+  let p=new Pos(),hit=false;
+  for(let i=0;i<Math.min(g.sans.length,24);i++){const u=sanUci(p,g.sans[i]);if(!u)return null;p=p.playUci(u);const n=T[p.key()];if(n&&n.ply>=3){hit=true;break}}
+  if(!hit)return null;
+  // the whole game, then where it left the masters book
+  p=new Pos();const m=[];for(const x of g.sans){const u=sanUci(p,x);if(!u)break;m.push(u);p=p.playUci(u)}
+  let q=new Pos(),dev=null,opp=null,book=0,nm='',inn=false;
+  for(let i=0;i<m.length;i++){const k=q.key(),n=T[k];if(!inn){if(n&&n.ply>=3)inn=true;else{q=q.playUci(m[i]);book=i+1;continue}} // compare only once the game is in the Queen's Gambit
+    if(!n)break;if(n.name)nm=n.name;
+    if(q.turn===g.me){const good=goodMoves(k);if(good.length&&!good.some(x=>x.u===m[i])){const mv=n.moves.find(x=>x.u===m[i]),tot=n.w+n.d+n.b;
+        dev={i,k,u:m[i],good:good.map(x=>x.u),pct:mv&&tot?pct(mv.n,tot):0};break}}
+    else if(!n.moves.some(x=>x.u===m[i]&&x.n>0)){opp={i,u:m[i]};break}
+    q=q.playUci(m[i]);book=i+1}
+  {const t=T[q.key()];if(t&&t.name&&t.ply>=3)nm=t.name}
+  const d=new Date(g.t),res=g.r==='½-½'?'d':(g.r==='1-0')===(g.me==='w')?'w':'l';
+  return{v:2,site:g.site,id:g.id,url:g.url,me:g.me,w:g.w,b:g.b,we:g.we,be:g.be,t:g.t,speed:g.speed,r:g.r,res,mine:true,
+    date:`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`,event:(g.site==='cc'?'Chess.com':'Lichess')+(g.speed?' · '+g.speed:''),
+    name:nm||"Queen's Gambit",m:m.join(' '),ev:null,dev,opp,book}}
+const plyLabel=(i,san)=>Math.floor(i/2)+1+(i%2?'…':'.')+sL(san);
+function sanAt(path,i){let p=new Pos();for(let j=0;j<i;j++)p=p.playUci(path[j]);return{p,san:p.san(p.uciMove(path[i]))}}
+function mineDevText(g){const path=g.m.split(' ');
+  if(g.dev){const{p,san}=sanAt(path,g.dev.i);return tr('You left the book with {0}; masters play {1}.',plyLabel(g.dev.i,san),g.dev.good.map(u=>sL(p.san(p.uciMove(u)))).join(tr(' or ')))}
+  if(g.opp){const{san}=sanAt(path,g.opp.i);return tr('Your opponent left the book with {0}.',plyLabel(g.opp.i,san))}
+  return tr('In book until move {0}, as far as the trainer\'s data goes.',Math.ceil(g.book/2))}
+let mBusy=false;
+function mStatus(t){$('#mStatus').textContent=t}
+async function mFetch(){
+  if(mBusy)return;const li=$('#mLi').value.trim(),cc=$('#mCc').value.trim();if(!li&&!cc){mStatus(tr('Enter a Lichess or Chess.com username.'));return}
+  if(!navigator.onLine){mStatus(tr('You are offline. Connect to the internet to fetch games.'));return}
+  mBusy=true;$('#mFetch').disabled=true;const raw=[],errs=[];
+  try{
+    if(li){mStatus(tr('Fetching Lichess games…'));try{raw.push(...await liFetch(li))}catch(e){errs.push(e.message)}}
+    if(cc){mStatus(tr('Fetching Chess.com games…'));try{raw.push(...await ccFetch(cc,mStatus))}catch(e){errs.push(e.message)}}
+    if(!raw.length&&errs.length){mStatus(errs.join(' '));mBusy=false;$('#mFetch').disabled=false;return} // keep the games you had
+    mStatus(tr('Checking {0} games…',raw.length));await new Promise(r=>setTimeout(r,30));
+    const old=new Map(S.mine.games.map(g=>[g.id,g])),out=[];let added=0;
+    for(let i=0;i<raw.length;i++){if(i%40===39){mStatus(tr('Checking {0} games…',raw.length)+` ${i+1}/${raw.length}`);await new Promise(r=>setTimeout(r,0))}
+      const prev=old.get(raw[i].id);if(prev&&prev.v===2){out.push(prev);continue}
+      let g=null;try{g=mineCheck(raw[i])}catch(e){}
+      if(g){out.push(g);if(g.dev){const c=S.cards[g.dev.k]||{b:0,due:0,n:0,ok:0};c.b=0;c.due=Date.now();c.n++;S.cards[g.dev.k]=c;added++}}}
+    out.sort((a,b)=>b.t-a.t);
+    S.mine={li,cc,games:out.slice(0,200),fetched:raw.length};save();
+    mStatus((errs.length?errs.join(' ')+' ':'')+tr('{0} Queen\'s Gambit games found in your last {1} games.',out.length,raw.length)+(added?' '+tr(added===1?'one|{0} positions where you left the book were added to your drill.':'{0} positions where you left the book were added to your drill.',added):''));
+  }catch(e){mStatus(tr('Could not fetch games: {0}',e.message))}
+  mBusy=false;$('#mFetch').disabled=false;mRender();
+}
+function mRender(){
+  const G=S.mine.games;$('#mLi').value=S.mine.li||'';$('#mCc').value=S.mine.cc||'';
+  if(!G.length){$('#mSum').innerHTML='';$('#mRows').innerHTML=S.mine.fetched?'<span class="sub">'+tr('No Queen\'s Gambit games in these games yet.')+'</span>':'';return}
+  const rec=G.reduce((a,g)=>(a[g.res]++,a),{w:0,d:0,l:0});
+  const by={};for(const g of G){const b=g.name.split(':')[0];const x=by[b]||(by[b]={n:0,w:0,d:0,l:0,dev:0});x.n++;x[g.res]++;if(g.dev)x.dev++}
+  const dv={};for(const g of G)if(g.dev){const x=dv[g.dev.k]||(dv[g.dev.k]={n:0,g});x.n++}
+  const top=Object.entries(dv).sort((a,b)=>b[1].n-a[1].n).slice(0,5);
+  $('#mSum').innerHTML='<div class="msum">'+`<div class="ln"><b>${tr('{0} games',G.length)}</b><span>${tr('{0}W {1}D {2}L',rec.w,rec.d,rec.l)}</span></div>`+
+    Object.entries(by).sort((a,b)=>b[1].n-a[1].n).map(([b,x])=>`<div class="ln"><span>${esc(ON(b))}</span><span>${x.n} · ${tr('{0}W {1}D {2}L',x.w,x.d,x.l)}${x.dev?' · '+tr('left book {0}×',x.dev):''}</span></div>`).join('')+'</div>'+
+    (top.length?'<div class="sub" style="margin:6px 0 4px">'+tr('Where you leave the book most (tap to explore)')+'</div><div class="chips">'+top.map(([k,x])=>{const path=x.g.m.split(' '),{san}=sanAt(path,x.g.dev.i);return `<button class="chip" data-k="${esc(k)}" title="${esc(ON(x.g.name))}">${esc(plyLabel(x.g.dev.i,san))}${x.n>1?' · '+x.n+'×':''}</button>`}).join('')+'</div>':'')+
+    '<div class="sub" style="margin:10px 0 2px">'+tr('Your Queen\'s Gambit games')+'</div>';
+  $('#mSum').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const p=pathTo(b.dataset.k);if(!p)return;show('explore');xb.flip(T[b.dataset.k].fen.split(' ')[1]==='b');xGo(p)});
+  $('#mRows').innerHTML=G.map((g,i)=>{const opp=g.me==='w'?g.b:g.w,oe=g.me==='w'?g.be:g.we;
+    return `<button class="grow" data-i="${i}"><span><b>${esc(tr(g.me==='w'?'White':'Black'))}</b> ${tr('vs')} <b>${esc(opp)}</b>${oe?' <small>'+esc(oe)+'</small>':''}<br><small>${esc([g.date.replace(/\./g,'-'),g.event,ON(g.name)].join(' · '))}</small><br><small class="${g.dev?'dev':''}">${esc(mineDevText(g))}</small></span><span class="res ${g.res==='w'?'won':g.res==='l'?'lost':''}">${tr(g.res==='w'?'Won':g.res==='l'?'Lost':'Draw')}</span></button>`}).join('');
+  $('#mRows').querySelectorAll('.grow').forEach(b=>b.onclick=()=>{const g=G[+b.dataset.i];show('games',true);$('#title').textContent=tr('My games');openGame(g,g.dev?g.dev.i:g.opp?g.opp.i:g.book)});
+}
+$('#mFetch').onclick=mFetch;
+[$('#mLi'),$('#mCc')].forEach(e=>e.addEventListener('keydown',k=>{if(k.key==='Enter')mFetch()}));
+$('#tMine').onclick=()=>{show('mine');mRender();if(!S.mine.games.length&&!S.mine.fetched)mStatus(tr('Enter your username to find the games where you played the Queen\'s Gambit or faced it.'))};
+$('#vAnalyse').onclick=async()=>{const g=V.g;if(!g||!g.mine||g.ev)return;const b=$('#vAnalyse');b.disabled=true;ENG.start();const ev=[];
+  for(let i=1;i<V.pos.length;i++){if(V.g!==g)return;b.textContent=tr('Analysing {0}/{1}…',i,V.pos.length-1);const p=V.pos[i];
+    if(!p.legal().length){ev.push(p.inCheck()?(p.turn==='w'?'#-0':'#0'):0);continue}
+    const r=await ENG.search(p.fen(),{depth:11});ev.push(r.mate!=null?'#'+r.mate:r.cp)}
+  g.ev=ev;save();b.hidden=true;b.disabled=false;b.textContent=tr('Analyse with Stockfish');vGraph();vAt(V.i)};
+
 // ---------- home ----------
 function gambitKey(){let p=new Pos();for(const u of['d2d4','d7d5','c2c4'])p=p.playUci(u);return p.key()}
 function renderHome(){
@@ -945,7 +1064,7 @@ function renderHome(){
   $('#exploreStat').textContent=nm?ON(nm).split(': ').pop().trim():tr('{0} positions',Object.keys(T).length.toLocaleString(LANG));
   const games=S.rec.w+S.rec.d+S.rec.l;$('#playStat').textContent=games?tr('{0}W {1}D {2}L',S.rec.w,S.rec.d,S.rec.l)+' · '+lvT(S.level).replace(/ \(.*/,''):lvT(S.level).replace(/ \(.*/,'');
   $('#gamesStat').textContent=S.guessed[1]?tr('{0}% guessed',Math.round(100*S.guessed[0]/S.guessed[1])):tr('{0} games',GAMES.length);
-  const read=Object.keys(S.read).length;$('#plansStat').textContent=tr('{0}/{1} read',read,LESSONS.length);
+  $('#mineStat').textContent=S.mine.games.length?tr('{0} games',S.mine.games.length):tr('Connect');const read=Object.keys(S.read).length;$('#plansStat').textContent=tr('{0}/{1} read',read,LESSONS.length);
   const g=S.game;$('#hResume').hidden=!(g&&g.path.length>g.startPly);
   if(g)$('#hResumeTxt').textContent=tr('{0} vs Stockfish {1}',tr(g.me==='w'?'White':'Black'),lvT(g.level).replace(/ \(.*/,''))+' · …'+sL(lineText(g.path).split(' ').slice(-3).join(' '));
   $('#hSound').innerHTML=S.sound?ICON_SOUND:ICON_MUTE;
