@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.25">
+<meta name="build" content="2026-12-18.26">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -77,6 +77,8 @@ body.home header.top{display:none}
 .tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
 .tile b{font:800 18px/1.15 Archivo,sans-serif}
 .tile em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--mute);line-height:1.35}
+.tile em{min-width:0;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.tile b{min-width:0;overflow-wrap:anywhere}
+.hstats.tight{font-size:12.5px;gap:3px 7px}
 .tile.sm{background:var(--card);padding:11px 4px 10px}
 .tile.sm b{font-size:14.5px}
 .tile.sm em{font-size:11.5px}
@@ -231,6 +233,8 @@ details.note[open] summary{margin-bottom:4px}
 @media(max-width:350px){.navrow{gap:4px}.navrow .ghost{padding:6px 7px;font-size:13.5px}.navrow .big{padding:8px 11px;font-size:14px}}
 @media(max-height:700px){.ib{width:40px;height:40px}.hm{padding-top:54px!important;gap:7px!important}.row{padding:7px 12px!important}.tile.sm{padding:8px 4px 7px!important}}
 @media(max-height:740px){.hm{padding-top:58px;gap:8px}.tag,.foot .cred{display:none}.playBtn{min-height:56px;font-size:27px}}
+@media (max-width:430px){.tile.sm b{font-size:13.5px!important;line-height:1.12}.tile.sm{padding-left:6px!important;padding-right:6px!important}}
+@media (max-height:600px){.hm{gap:5px!important;padding-top:50px!important}.hstats{margin-bottom:0}}
 </style>
 </head>
 <body>
@@ -427,9 +431,9 @@ d.textContent=(/^es/i.test(navigator.language||'')?'La app no pudo arrancar en e
 window.addEventListener('error',function(e){if(!window.QG_OK&&e.message)window.QG_ERR(e.message)});
 window.addEventListener('load',function(){setTimeout(function(){if(!window.QG_OK)window.QG_ERR('startup did not finish')},4000)});
 </script>
-<script src="config.js?b=2026-12-18.25"></script>
+<script src="config.js?b=2026-12-18.26"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.25"></script>
+<script src="js/es.js?b=2026-12-18.26"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -1213,6 +1217,7 @@ function renderHome(){
   const now=Date.now(),learned=tg.filter(k=>card(k)&&card(k).b>=2).length,due=tg.filter(k=>card(k)&&card(k).due<=now).length,seen=tg.filter(k=>card(k)).length;
   const st=streakNow();
   $('#hStats').innerHTML=[tr('★ {0}/{1} learned',learned,tg.length),S.today&&S.today.day===today()&&S.today.n?tr('✓ {0} today',S.today.n):'',st?tr(st>1?'🔥 {0} days':'🔥 {0} day',st):'',due?tr(due===1?'one|{0} due':'{0} due',due):''].filter(Boolean).join('<span class="sep">·</span>');
+  {const h=$('#hStats');h.classList.remove('tight');if(h.getBoundingClientRect().height>30)h.classList.add('tight')}
   $('#hGoTxt').textContent=tr(!seen?'go|Start':due?'go|Review':'go|Drill');
   $('#hGoBadge').hidden=!due;$('#hGoBadge').textContent=due;
   const oc=S.side==='w'?'b':'w',odue=Object.entries(S.cards).filter(([k,c])=>T[k]&&T[k].fen.split(' ')[1]===oc&&c.due<=now).length;
