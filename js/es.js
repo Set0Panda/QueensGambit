@@ -221,6 +221,9 @@ const ES={
 "In Safari on a Mac: File, then Add to Dock.":"En Safari en un Mac: Archivo y luego Añadir al Dock.",
 "Use your browser's menu: Install app, or Add to Home screen. In Chrome and Edge on a computer there is also an install button at the right of the address bar.":"Usa el menú del navegador: Instalar app o Añadir a pantalla de inicio. En Chrome y Edge en un ordenador también hay un botón de instalar a la derecha de la barra de direcciones.",
 "Sync failed":"Error de sincronización","Synced":"Sincronizado","Account and sync":"Cuenta y sincronización","Sign in to sync":"Inicia sesión para sincronizar",
+"Use only this account's progress":"Usar solo el progreso de esta cuenta","Add this device's progress to it":"Añadirle el progreso de este dispositivo",
+"The progress on this device belongs to another account. That account keeps its own copy. What should {0} use?":"El progreso de este dispositivo pertenece a otra cuenta, que conserva su propia copia. ¿Qué debe usar {0}?",
+"This device's progress was added to your account.":"El progreso de este dispositivo se añadió a tu cuenta.","Loaded your account's progress.":"Se cargó el progreso de tu cuenta.",
 // lessons
 "Why 2.c4?":"¿Por qué 2.c4?",
 "White offers the c-pawn to pull Black's d-pawn away from the centre. If Black takes, White's e- and d-pawns can take over the middle of the board.":"Las Blancas ofrecen el peón c para alejar del centro el peón d de las Negras. Si las Negras capturan, los peones e y d de las Blancas pueden adueñarse del centro del tablero.",

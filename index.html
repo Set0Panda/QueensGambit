@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.14">
+<meta name="build" content="2026-12-18.15">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -181,7 +181,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
 .mconn{display:flex;gap:8px;flex-wrap:wrap}.mconn input{flex:1 1 150px;min-width:0}.mconn .big{flex:1 1 100%}
 .msum{display:grid;gap:4px;margin:10px 0;font-size:13.5px}.msum .ln{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}.msum .ln span:last-child{color:var(--mute);white-space:nowrap}
 .grow .won{color:var(--ok)}.grow .lost{color:var(--bad)}.grow .dev{color:var(--acc)}
-.acform{display:grid;gap:8px;margin:8px 0}.acbtns{display:flex;gap:8px;flex-wrap:wrap}.acbtns .big{flex:1 1 100%}.acbtns .ghost{flex:1}#acMsg:empty{display:none}#acCap:empty{display:none}#acCap{min-height:65px}#acMsg{margin:4px 0 8px}
+.acform{display:grid;gap:8px;margin:8px 0}.acbtns{display:flex;gap:8px;flex-wrap:wrap}.acbtns .big{flex:1 1 100%}.acbtns .ghost{flex:1}#acMsg:empty{display:none}.acswitch{border:1px solid var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13.5px}#acCap:empty{display:none}#acCap{min-height:65px}#acMsg{margin:4px 0 8px}
 #hSync.ok svg{stroke:var(--ok)}#hSync.bad svg{stroke:var(--bad)}#hSync.busy svg{opacity:.5}
 @media (max-width:430px){#hLangTxt{font-size:0}#hLangTxt::after{content:attr(data-s);font-size:14px}.ib.lng{padding:0 12px 0 10px}}
 .ib.lng{width:auto;padding:0 14px 0 11px;gap:7px;display:flex;border-radius:999px;font:700 14px/1 Inter,sans-serif}
@@ -284,6 +284,7 @@ details.note[open] summary{margin-bottom:4px}
           <div class="acbtns"><button class="big" id="acIn" type="submit">Sign in</button><button class="ghost" id="acUp" type="button">Create account</button><button class="ghost" id="acForgot" type="button">Forgot password</button></div>
         </form>
         <form id="acNew" class="acform" hidden><input class="search" id="acPw2" type="password" autocomplete="new-password" placeholder="New password (8+ characters)" aria-label="New password" minlength="8" required><div class="acbtns"><button class="big" type="submit">Set new password</button></div></form>
+        <div id="acSwitch" class="acswitch" hidden><div id="acSwTxt"></div><div class="acbtns"><button class="big" id="acSwOwn" type="button">Use only this account's progress</button><button class="ghost" id="acSwMerge" type="button">Add this device's progress to it</button></div></div>
         <div class="sub" id="acMsg" aria-live="polite"></div>
         <div class="setrow" id="acDelRow" hidden><div>Delete account<small>Removes your account and its synced progress. Progress on this device stays.</small></div><button class="ghost" id="acDel" style="color:var(--bad)">Delete</button></div>
       </div>
@@ -405,9 +406,9 @@ details.note[open] summary{margin-bottom:4px}
   </section>
 </div>
 
-<script src="config.js?b=2026-12-18.14"></script>
+<script src="config.js?b=2026-12-18.15"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.14"></script>
+<script src="js/es.js?b=2026-12-18.15"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -1078,12 +1079,13 @@ function mergeSync(a,b){ // a: this device, b: your account. Never loses practic
   const ma=a.mine||{games:[]},mb=b.mine||{games:[]},m=(ma.at||0)>=(mb.at||0)?ma:mb,other=m===ma?mb:ma,ev=new Map((other.games||[]).filter(g=>g.ev).map(g=>[g.id,g.ev]));
   o.mine={...m,games:(m.games||[]).map(g=>!g.ev&&ev.has(g.id)?{...g,ev:ev.get(g.id)}:g)};
   return o}
-function sbStatus(){const box=$('#acct');if(!box||!SB.c)return;box.hidden=false;const u=SB.user;
+function sbStatus(){const box=$('#acct');if(!box||!SB.c)return;box.hidden=false;const u=SB.user;if(!u)$('#acSwitch').hidden=true;
   {const b=$('#hSync');b.hidden=false;b.className='ib lng'+(u?(SB.busy?' busy':SB.err?' bad':' ok'):'');$('#hSyncTxt').textContent=u?(SB.busy?tr('Syncing…'):SB.err?tr('Sync failed'):tr('Synced')):tr('Sign in');b.setAttribute('aria-label',u?tr('Account and sync')+': '+$('#hSyncTxt').textContent:tr('Sign in to sync'))}if(!u&&typeof cur!=='undefined'&&cur==='settings'&&CAP.id==null)capShow();
   $('#acForm').hidden=!!u||!$('#acNew').hidden;$('#acSync').hidden=$('#acOut').hidden=$('#acDelRow').hidden=!u;
   $('#acTxt').textContent=u?tr('Signed in as {0}.',u.email)+' '+(SB.busy?tr('Syncing…'):SB.err?tr('Sync failed: {0}',SB.err):SB.at?tr('Synced at {0}.',new Date(SB.at).toLocaleTimeString(LANG,{hour:'2-digit',minute:'2-digit'})):''):tr('Sign in to keep your progress in sync on all your devices.')}
 async function syncNow(){
   if(!SB.user)return;if(SB.busy){SB.again=true;return}
+  if(S.owner&&S.owner!==SB.user.id&&SB.pick!==SB.user.id){acSwitchAsk();return} // another account's progress is on this device
   if(!navigator.onLine){SB.err=tr('offline');sbStatus();return}
   SB.busy=true;SB.err='';sbStatus();
   try{
@@ -1092,9 +1094,14 @@ async function syncNow(){
     const m=data?mergeSync(mine,data.data):mine;
     if(JSON.stringify(m)!==JSON.stringify(mine)){for(const k of SYNC_KEYS)S[k]=m[k];saveLocal();if(typeof cur!=='undefined'&&cur==='home')renderHome()}
     if(!data||JSON.stringify(m)!==JSON.stringify(data.data)){const{error:e2}=await SB.c.from('qg_progress').upsert({user_id:SB.user.id,data:m});if(e2)throw e2}
-    SB.at=Date.now();
+    SB.at=Date.now();if(S.owner!==SB.user.id){S.owner=SB.user.id;saveLocal()}
   }catch(e){SB.err=e.message||String(e)}
   SB.busy=false;sbStatus();if(SB.again){SB.again=false;syncSoon()}}
+const FRESH=()=>({cards:{},rec:{w:0,d:0,l:0},guessed:[0,0],read:{},streak:{day:'',n:0},mine:{li:'',cc:'',games:[],fetched:0}});
+function acSwitchAsk(){$('#acSwitch').hidden=false;$('#acSwTxt').textContent=tr('The progress on this device belongs to another account. That account keeps its own copy. What should {0} use?',SB.user.email);SB.err='';sbStatus()}
+async function acSwitchPick(merge){const u=SB.user;if(!u)return;$('#acSwitch').hidden=true;
+  if(!merge){const f=FRESH();for(const k of SYNC_KEYS)S[k]=f[k];S.game=null;S.lastGame=null}
+  S.owner=u.id;SB.pick=u.id;saveLocal();renderHome();await syncNow();acMsg(tr(merge?'This device\'s progress was added to your account.':'Loaded your account\'s progress.'))}
 function syncSoon(){if(!SB.user)return;clearTimeout(SB.t);SB.t=setTimeout(syncNow,4000)}
 function acMsg(t){$('#acMsg').textContent=t}
 // sign-up protection: Cloudflare Turnstile, only when a site key is in config.js (and switched on in Supabase)
@@ -1123,9 +1130,10 @@ async function sbInit(){
   $('#acForgot').onclick=async()=>{if(!em()){acMsg(tr('Enter your email first.'));return}if(capMissing())return;const{error}=await SB.c.auth.resetPasswordForEmail(em(),{redirectTo:location.origin+location.pathname,captchaToken:CAP.tok||undefined});capNext();acMsg(error?capErr(error.message):tr('If that email has an account, a reset link is on its way.'))};
   $('#acNew').onsubmit=async e=>{e.preventDefault();const{error}=await SB.c.auth.updateUser({password:$('#acPw2').value});acMsg(error?error.message:tr('Password changed.'));if(!error){$('#acNew').hidden=true;$('#acPw2').value='';sbStatus()}};
   $('#acSync').onclick=()=>syncNow();
+  $('#acSwOwn').onclick=()=>acSwitchPick(false);$('#acSwMerge').onclick=()=>acSwitchPick(true);
   $('#acOut').onclick=async()=>{clearTimeout(SB.t);await syncNow();await SB.c.auth.signOut();acMsg(tr('Signed out. Your progress stays on this device.'));capShow()};
   $('#acDel').onclick=async()=>{if(!confirm(tr('Delete your account and its synced progress? Progress on this device stays. This cannot be undone.')))return;
-    const{error}=await SB.c.rpc('delete_my_account');if(error){acMsg(error.message);return}await SB.c.auth.signOut({scope:'local'});acMsg(tr('Your account was deleted.'))};
+    const{error}=await SB.c.rpc('delete_my_account');if(error){acMsg(error.message);return}await SB.c.auth.signOut({scope:'local'});delete S.owner;saveLocal();acMsg(tr('Your account was deleted.'))};
   addEventListener('online',()=>syncNow());
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&SB.user){clearTimeout(SB.t);syncNow()}else if(SB.user)syncSoon()});
 }
