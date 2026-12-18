@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.15">
+<meta name="build" content="2026-12-18.16">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -406,9 +406,9 @@ details.note[open] summary{margin-bottom:4px}
   </section>
 </div>
 
-<script src="config.js?b=2026-12-18.15"></script>
+<script src="config.js?b=2026-12-18.16"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.15"></script>
+<script src="js/es.js?b=2026-12-18.16"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -708,10 +708,11 @@ function openGame(g,ply){
   push({g:g.id});
   $('#gList').hidden=true;$('#gView').hidden=false;
   V.g=g;S.lastGame=g.id;save();V.pos=[new Pos()];V.sans=[];V.moves=g.m.split(' ');for(const u of V.moves){const p=V.pos[V.pos.length-1],m=p.uciMove(u);V.sans.push(p.san(m));V.pos.push(p.push(m))}
-  V.guess=false;$('#vGuess').classList.remove('on');$('#vFb').hidden=true;vb.flip(g.mine?g.me==='b':S.side==='b');$('#vList').textContent=tr(g.mine?'My games':'All games');$('#vAnalyse').hidden=!g.mine||!!g.ev;
+  V.guess=false;$('#vFb').hidden=true;vb.flip(g.mine?g.me==='b':S.side==='b');$('#vList').textContent=tr(g.mine?'My games':'All games');$('#vAnalyse').hidden=!g.mine||!!g.ev;
   $('#vTitle').textContent=`${g.w} – ${g.b}`;$('#vSub').textContent=[g.event,(g.date||'').replace(/\.\?\?/g,''),ON(g.name),g.r].filter(Boolean).join(' · ');
   $('#vLink').innerHTML=g.mine?`<a href="${esc(g.url)}" target="_blank" rel="noopener">${tr('Open on {0}',g.site==='cc'?'Chess.com':'Lichess')}</a>`+(g.dev?' · '+esc(mineDevText(g)):''):tr('{0} for the full analysis board.',`<a href="https://lichess.org/${esc(g.id)}" target="_blank" rel="noopener">${tr('Open on Lichess')}</a>`);
   vGraph();vAt(ply||0);
+  vGuessSet(!g.mine); // master games start in guess mode; your own games show the moves
 }
 function vEv(i){const e=V.g.ev&&i>0?V.g.ev[i-1]:null;return e==null?null:typeof e==='string'?{mate:+e.slice(1)}:{cp:e}}
 function vAt(i){
@@ -749,8 +750,10 @@ function vGuess(u){
 function vAutoOpp(){ // in guess mode the other side's moves play themselves
   if(!V.guess)return;const turn=V.pos[V.i].turn;if(V.i<V.moves.length&&turn!==S.side)setTimeout(()=>{vAt(V.i+1);vAutoOpp()},500);
 }
-$('#vGuess').onclick=()=>{V.guess=!V.guess;$('#vGuess').classList.toggle('on',V.guess);V.score=[0,0];const e=$('#vFb');e.hidden=!V.guess;e.className='fb info';
-  e.textContent=V.guess?tr("Guess {0}'s moves from here; the other side plays itself.",tr(S.side==='w'?'White':'Black')):'';vAt(V.i);vAutoOpp()};
+function vGuessSet(on){V.guess=on;V.score=[0,0];const b=$('#vGuess'),l=on?['Show the moves','Show']:['Guess the moves','Guess'];
+  b.querySelector('.tl').textContent=tr(l[0]);b.querySelector('.ts').textContent=tr(l[1]);b.setAttribute('aria-label',tr(l[0]));b.setAttribute('aria-pressed',String(on));
+  const e=$('#vFb');e.hidden=!on;e.className='fb info';e.textContent=on?tr("Guess {0}'s moves from here; the other side plays itself.",tr(S.side==='w'?'White':'Black')):'';vAt(V.i);if(on)vAutoOpp()}
+$('#vGuess').onclick=()=>vGuessSet(!V.guess);
 $('#vStart').onclick=()=>vAt(0);$('#vBack').onclick=()=>vAt(V.i-1);$('#vFwd').onclick=()=>vAt(V.i+1);$('#vEnd').onclick=()=>vAt(V.moves.length);
 $('#vExplore').onclick=()=>{show('explore');xb.flip(S.side==='b');xGo(V.moves.slice(0,V.i))};
 $('#vFlip').onclick=()=>{vb.flip(!vb.flipped);vAt(V.i)};
