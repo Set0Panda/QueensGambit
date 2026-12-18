@@ -6,60 +6,92 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.3">
+<meta name="build" content="2026-12-18.4">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-:root{--bg:#16241a;--card:#20342a;--card2:#294236;--line:#3a5747;--ink:#eef3ea;--mute:#a9bcae;--acc:#f0a04b;--ok:#7ad38f;--bad:#ff6b4a;--lt:#efe6cf;--dk:#78a06f;--wbar:#f2efe6;--bbar:#2a2622}
+:root{color-scheme:dark;--bg:#14301f;--card:#1c3f2a;--card2:#24503a;--line:rgba(243,236,217,.14);--ink:#f3ecd9;--mute:#b7c4b2;--acc:#f2b632;--accd:#a87a14;--ok:#7cf0b0;--bad:#ff6b4a;--lt:#efe6cf;--dk:#78a06f;--wbar:#f2efe6;--bbar:#1a1714}
+@font-face{font-family:'Archivo';font-weight:500 900;font-display:swap;src:url(fonts/archivo-latin.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:400 700;font-display:swap;src:url(fonts/inter-latin.woff2) format('woff2')}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+html,body{margin:0;color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:var(--bg) radial-gradient(ellipse 70% 40% at 50% 0%,rgba(242,182,50,.10),transparent 70%) no-repeat;min-height:100vh;min-height:100dvh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-conic-gradient(rgba(243,236,217,.028) 0 25%,transparent 0 50%) 0 0/64px 64px}
 button{font:inherit;color:inherit}
 a{color:var(--acc)}
-.app{max-width:1200px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-left)) 40px}
+h1,h2,h3,.tile b,.big{font-family:Archivo,Inter,sans-serif}
+.ghost{background:rgba(243,236,217,.07);border:1px solid var(--line);border-radius:12px;padding:8px 13px;cursor:pointer;font-weight:600}
+.ghost:hover{background:rgba(243,236,217,.13)}
+.ghost:disabled{opacity:.45;cursor:default}
+.ghost.on{background:var(--acc);color:#231703;border-color:var(--acc)}
+.big{background:var(--acc);color:#231703;border:0;border-radius:14px;padding:11px 18px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 5px 0 var(--accd),0 10px 20px rgba(0,0,0,.3);transition:transform .1s,box-shadow .1s}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--accd)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(243,236,217,.05)}
+.seg button{background:none;border:0;padding:8px 13px;cursor:pointer;font-weight:600}
+.seg button.on{background:var(--acc);color:#231703;font-weight:800}
+[hidden]{display:none!important}
+.app{max-width:1200px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-left)) 40px}
 header.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-header.top h1{font-size:20px;margin:0;flex:1;letter-spacing:.2px}
+header.top h1{font:900 21px/1.1 Archivo,sans-serif;margin:0;flex:1;letter-spacing:.2px}
 header.top h1 small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
 @media(max-width:560px){header.top h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}header.top h1 small{display:none}.seg button{padding:7px 9px}}
-.ghost{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer}
-.ghost:hover{background:var(--card2)}
-.ghost.on{background:var(--acc);color:#1c1408;border-color:var(--acc);font-weight:700}
-.big{background:var(--acc);color:#1c1408;border:0;border-radius:12px;padding:11px 18px;font-weight:800;cursor:pointer}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{background:var(--card);border:0;padding:7px 12px;cursor:pointer}
-.seg button.on{background:var(--acc);color:#1c1408;font-weight:700}
-[hidden]{display:none!important}
-/* home */
-.hero{background:linear-gradient(135deg,#25402f,#1b2d22);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
-.hero p{margin:6px 0 0;color:var(--mute)}
-.hero .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
-.tile{display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
-.tile:hover{background:var(--card2)}
-.tile b{display:block;font-size:17px}
-.tile span{color:var(--mute);font-size:13px}
-.prog{height:8px;border-radius:5px;background:#132018;overflow:hidden;margin-top:8px}
+
+/* home: one centred app column, as in En Prise */
+body.home header.top{display:none}
+.hm{width:min(440px,100%);margin:0 auto;padding:clamp(56px,9vh,84px) 0 28px;display:flex;flex-direction:column;align-items:stretch;gap:12px;text-align:center}
+.topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:max(14px,env(safe-area-inset-top)) max(16px,3vw) 0;z-index:5}
+.topbar .grp{display:flex;gap:8px}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:rgba(243,236,217,.09);display:grid;place-items:center;cursor:pointer;padding:0}
+.ib:hover{background:rgba(243,236,217,.16)}
+.ib svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logo{align-self:center;width:118px;height:118px;border-radius:28px;padding:4px;background:#0f2418;border:3px solid #c9a23a;box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 0 0 2px rgba(0,0,0,.35)}
+.logo svg{display:block;width:100%;height:100%}
+.ttl{margin:8px 0 0;display:grid;font:900 clamp(36px,10.5vw,48px)/.95 Archivo,Inter,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.ttl span{color:var(--ink)}.ttl b{color:var(--acc)}
+.stripe{align-self:center;width:96px;height:8px;border-radius:3px;margin-top:2px;background:repeating-linear-gradient(90deg,var(--lt) 0 12px,var(--dk) 12px 24px)}
+.tag{margin:4px 0 0;color:var(--mute);font-size:15.5px}
+.hstats{margin:0 0 4px;display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;font-weight:700;font-size:14px;color:var(--acc)}
+.hstats .sep{color:var(--mute);opacity:.6}
+.upd{margin:0 auto;display:flex;align-items:center;gap:12px;max-width:100%;padding:5px 5px 5px 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:500 14px/1.2 Inter,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer}
+.upd b{padding:6px 14px;border-radius:999px;background:var(--acc);color:#231703;font-weight:800}
+.playBtn{position:relative;display:flex;align-items:center;justify-content:center;min-height:74px;padding:0 60px;border:0;border-radius:18px;background:var(--acc);color:#231703;font:900 34px/1 Archivo,sans-serif;cursor:pointer;box-shadow:0 7px 0 var(--accd),0 16px 28px rgba(0,0,0,.35);transition:transform .1s,box-shadow .1s}
+.playBtn svg{position:absolute;left:24px;top:50%;transform:translateY(-50%);width:38px;height:38px;fill:currentColor}
+.playBtn small{position:absolute;right:20px;top:50%;transform:translateY(-50%);font:800 13px/1 Inter,sans-serif;background:rgba(35,23,3,.16);padding:6px 9px;border-radius:999px}
+.playBtn:hover{filter:brightness(1.05)}
+.playBtn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--accd),0 8px 16px rgba(0,0,0,.3)}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(243,236,217,.05);text-align:left;cursor:pointer}
+.row:hover{background:rgba(243,236,217,.1)}
+.ri{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(243,236,217,.08);color:var(--ok)}
+.rt{flex:1;display:grid;min-width:0}
+.rt strong{font:800 16px Archivo,sans-serif}
+.rt em{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{font:800 26px/1 Archivo,sans-serif;color:var(--acc)}
+.prog{height:6px;border-radius:4px;background:rgba(0,0,0,.25);overflow:hidden;margin-top:5px}
 .prog i{display:block;height:100%;background:var(--ok)}
-/* home */
-.today{display:flex;gap:16px;align-items:center}
-.ring{position:relative;width:92px;height:92px;flex:none}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px}
-.ring small{display:block;font-size:10px;color:var(--mute);font-weight:500;margin-top:-28px;text-align:center}
-.today h2{margin:0;font-size:19px}
-.today p{margin:4px 0 0}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
-.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
-.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
-.stats span{font-size:12px;color:var(--mute)}
-.tile{display:flex;gap:12px;align-items:flex-start}
-.tile .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:24px;line-height:1}
-.tile .tx{min-width:0}
-.tile em{display:block;font-style:normal;font-size:12px;color:var(--acc);margin-top:4px;font-weight:600}
-@media(min-width:860px){.tiles{grid-template-columns:repeat(3,1fr)}#tDrill{grid-column:span 2}}
-.resume{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-@media(max-width:560px){.today{align-items:flex-start;gap:12px}.ring{width:64px;height:64px}.ring b{font-size:15px}.today h2{font-size:17px}.today .row{width:100%}.today .row button{flex:1;white-space:nowrap}.stats{gap:6px}.stats div{padding:7px 6px;text-align:center}.stats b{font-size:17px}.stats span{font-size:11px}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 10px 12px;border-radius:16px;border:0;background:var(--card2);cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .1s,box-shadow .1s,background .15s;text-align:center}
+.tile:hover{background:#2b5d43}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.tile b{font:800 18px/1.15 Archivo,sans-serif}
+.tile em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--mute);line-height:1.35}
+.tile.sm{background:var(--card);padding:11px 4px 10px}
+.tile.sm b{font-size:14.5px}
+.tile.sm em{font-size:11.5px}
+.ti{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(0,0,0,.18);margin-bottom:3px;color:var(--acc)}
+.tile.sm .ti{width:34px;height:34px;color:var(--ok)}
+.ti svg,.ri svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ti svg .fill,.ri svg .fill{fill:currentColor;stroke:none}
+.foot{margin-top:6px;font-size:12px;color:var(--mute)}
+/* settings */
+.setrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.setrow div{flex:1}.setrow small{display:block;color:var(--mute);font-size:12.5px}
+.sw{position:relative;width:48px;height:28px;flex:none;border-radius:999px;border:0;background:rgba(243,236,217,.18);cursor:pointer;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--ink);transition:left .15s}
+.sw.on{background:var(--acc)}.sw.on::after{left:23px}
+body.nocoords .co{display:none}
 /* promotion picker and check */
 .promo{position:absolute;inset:0;background:rgba(10,18,12,.72);display:grid;place-items:center;z-index:3;border-radius:8px}
 .promo div{display:flex;gap:6px;background:var(--card);padding:8px;border-radius:12px;border:1px solid var(--line)}
@@ -69,7 +101,10 @@ header.top h1 small{display:block;font-size:12px;font-weight:500;color:var(--mut
 /* layout with a board */
 .split{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 @media(min-width:860px){.split{grid-template-columns:minmax(0,min(62vh,560px)) minmax(0,1fr);align-items:start}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.board{touch-action:none}
+.ghostpc{position:fixed;left:0;top:0;pointer-events:none;z-index:60;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.sq.lift .pc{opacity:.25}
 .panel h2{margin:0 0 2px;font-size:18px}
 .panel .sub{color:var(--mute);font-size:13px}
 .bwrap{position:relative;display:flex;gap:6px}
@@ -159,30 +194,42 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
 
   <!-- HOME -->
   <section id="home">
-    <div class="hero today">
-      <div class="ring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#132018" stroke-width="4"/><circle id="hRing" cx="18" cy="18" r="15.5" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100" pathLength="100"/></svg><b id="hPct">0%</b></div>
-      <div style="flex:1;min-width:0">
-        <h2 id="hTitle">Your Queen's Gambit as White</h2>
-        <p id="hSub" class="sub">Loading the opening data…</p>
-        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="big" id="hGo">Start practising</button><button class="ghost" id="hSwap">Learn it as Black</button></div>
+    <div class="topbar"><div class="grp"><button class="ib" id="hSound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button><button class="ib" id="hSet" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><div class="grp"><button class="ib" id="hInstall" aria-label="Install app" hidden><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></button></div></div>
+    <div class="hm">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><clipPath id="lgc"><rect width="120" height="120" rx="22"/></clipPath></defs><g clip-path="url(#lgc)"><rect x="0" y="0" width="30" height="30" fill="#efe6cf"/><rect x="0" y="30" width="30" height="30" fill="#78a06f"/><rect x="0" y="60" width="30" height="30" fill="#efe6cf"/><rect x="0" y="90" width="30" height="30" fill="#78a06f"/><rect x="30" y="0" width="30" height="30" fill="#78a06f"/><rect x="30" y="30" width="30" height="30" fill="#efe6cf"/><rect x="30" y="60" width="30" height="30" fill="#78a06f"/><rect x="30" y="90" width="30" height="30" fill="#efe6cf"/><rect x="60" y="0" width="30" height="30" fill="#efe6cf"/><rect x="60" y="30" width="30" height="30" fill="#78a06f"/><rect x="60" y="60" width="30" height="30" fill="#efe6cf"/><rect x="60" y="90" width="30" height="30" fill="#78a06f"/><rect x="90" y="0" width="30" height="30" fill="#78a06f"/><rect x="90" y="30" width="30" height="30" fill="#efe6cf"/><rect x="90" y="60" width="30" height="30" fill="#78a06f"/><rect x="90" y="90" width="30" height="30" fill="#efe6cf"/><g transform="translate(20 18) scale(.8)"><path d="M31 71c1 3-1 4-4 6h46c-3-2-5-3-4-6z" fill="#fff7e0" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"/><path d="M22 36L33 62L36 32L45 59L50 28L55 59L64 32L67 62L78 36L71 71H29z" fill="#fff7e0" stroke="#1d1a16" stroke-width="4" stroke-linejoin="round"/><g fill="#f2b632" stroke="#1d1a16" stroke-width="3"><circle cx="22" cy="33" r="5"/><circle cx="36" cy="29" r="5"/><circle cx="50" cy="25" r="5"/><circle cx="64" cy="29" r="5"/><circle cx="78" cy="33" r="5"/></g></g><path d="M45 105 L75 75" stroke="#ff5a36" stroke-width="6" stroke-linecap="round" opacity=".0"/></g></svg></div>
+      <h1 class="ttl"><span>Queen's</span><b>Gambit</b></h1>
+      <div class="stripe"></div>
+      <p class="tag">Learn 1.d4 d5 2.c4 like a master.</p>
+      <button class="upd" id="updBox" hidden><span>A new version is ready</span><b id="updBtn">Update</b></button>
+      <div class="hstats" id="hStats"></div>
+      <button class="playBtn" id="hGo"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg><span id="hGoTxt">Drill</span><small id="hGoBadge" hidden></small></button>
+      <button class="row" id="hResume" hidden><span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path class="fill" d="M10 8.5v7l6-3.5z"/></svg></span><span class="rt"><strong>Continue your game</strong><em id="hResumeTxt"></em></span><span class="chev">›</span></button>
+      <button class="row" id="hSwap"><span class="ri"><svg viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span><span class="rt"><strong id="hSideTxt">Learning as White</strong><em id="hSideSub">Tap to learn the Black side instead</em><div class="prog"><i id="drillBar" style="width:0"></i></div></span><span class="chev">›</span></button>
+      <div class="tiles">
+        <button class="tile" id="tPlay"><span class="ti"><svg viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 6.5L13 3h3v3l-3.5 3.5"/><path d="M5 14l-2 2 3 3 2-2"/></svg></span><b>Play Stockfish</b><em id="playStat"></em></button>
+        <button class="tile" id="tExplore"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M12 7.2V17M12 11c-6 0-6 2-6 5.8M12 11c6 0 6 2 6 5.8"/></svg></span><b>Explore</b><em id="exploreStat"></em></button>
       </div>
+      <div class="tiles t3">
+        <button class="tile sm" id="tDrill"><span class="ti"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle class="fill" cx="12" cy="12" r="1.8"/></svg></span><b>Drill a line</b><em id="drillStat"></em></button>
+        <button class="tile sm" id="tGames"><span class="ti"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span><b>Master games</b><em id="gamesStat"></em></button>
+        <button class="tile sm" id="tPlans"><span class="ti"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Plans &amp; traps</b><em id="plansStat"></em></button>
+      </div>
+      <p class="foot">Lichess masters database and Stockfish 19 · progress saved on this device</p>
     </div>
-    <div class="hero" id="updBox" hidden style="border-color:var(--acc)"><b>A new version is ready.</b><p>Update to get the latest lines, games and fixes. Your progress is kept.</p><div class="row"><button class="big" id="updBtn">Update now</button></div></div>
-    <div class="hero resume" id="hResume" hidden><span><b>Game in progress</b><br><span class="sub" id="hResumeTxt"></span></span><button class="big" id="hResumeBtn">Continue</button></div>
-    <div class="stats">
-      <div><b id="sStreak">0</b><span>day streak</span></div>
-      <div><b id="sDue">0</b><span>due</span></div>
-      <div><b id="sLearned">0</b><span>learned</span></div>
-      <div><b id="sRecord">0–0–0</b><span>W–D–L</span></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" hidden>
+    <div class="panel" style="max-width:560px;margin:0 auto">
+      <h2>Settings</h2>
+      <div class="setrow"><div>Sound and vibration<small>Move sounds, and a buzz on a wrong drill move.</small></div><button class="sw" id="setSound" aria-label="Sound"></button></div>
+      <div class="setrow"><div>Board coordinates<small>Files and ranks on the edge of the board.</small></div><button class="sw" id="setCoords" aria-label="Coordinates"></button></div>
+      <div class="setrow"><div>Evaluation bar when playing<small>Shows Stockfish's view during your games.</small></div><button class="sw" id="setEval" aria-label="Evaluation"></button></div>
+      <div class="setrow"><div>Your side<small>The colour you learn, drill and play.</small></div><div class="seg" id="setSide" style="flex:none"><button data-side="w">White</button><button data-side="b">Black</button></div></div>
+      <div class="setrow"><div>Back up progress<small>Save your progress to a file, or load it on another device.</small></div><button class="ghost" id="setExport">Save</button><button class="ghost" id="setImport">Load</button><input type="file" id="setFile" accept=".json,application/json" hidden></div>
+      <div class="setrow" style="border:0"><div>Reset progress<small>Clears drills, records and settings on this device.</small></div><button class="ghost" id="setReset" style="color:var(--bad)">Reset</button></div>
+      <p class="note">Keyboard: ← → step through moves · Enter next line · H hint · Esc back. You can tap a piece then a square, or drag it.</p>
     </div>
-    <div class="tiles">
-      <button class="tile" id="tDrill"><span class="ic">🎯</span><span class="tx"><b>Drill your repertoire</b><span>Play your side from memory against master replies. Misses come back sooner.</span><em id="drillStat"></em><div class="prog"><i id="drillBar" style="width:0"></i></div></span></button>
-      <button class="tile" id="tExplore"><span class="ic">♘</span><span class="tx"><b>Explore the lines</b><span>Every master move after 1.d4 d5 2.c4, how it scored, and Stockfish's verdict.</span><em id="exploreStat"></em></span></button>
-      <button class="tile" id="tPlay"><span class="ic">♚</span><span class="tx"><b>Play Stockfish</b><span>A full game from the Queen's Gambit, beginner to full strength, with a review of your moves.</span><em id="playStat"></em></span></button>
-      <button class="tile" id="tGames"><span class="ic">♔</span><span class="tx"><b>Master games</b><span>Replay master games with Stockfish after every move, or guess the master's moves.</span><em id="gamesStat"></em></span></button>
-      <button class="tile" id="tPlans"><span class="ic">💡</span><span class="tx"><b>Plans and traps</b><span>The ideas behind the moves, and the traps every Queen's Gambit player should know.</span><em id="plansStat"></em></span></button>
-    </div>
-    <p class="note" style="margin-top:14px">Data: the <a href="https://lichess.org/analysis#explorer" target="_blank" rel="noopener">Lichess masters database</a> (over-the-board games, players rated 2200+) and Lichess cloud Stockfish evaluations; the built-in Stockfish 19 fills in the rest. Evaluations are in pawns from White's point of view. Progress is saved on this device.</p>
   </section>
 
   <!-- EXPLORE -->
@@ -192,7 +239,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
         <div class="navrow"><button class="ghost" id="xStart" title="Start">⏮</button><button class="ghost" id="xBack" title="Back (←)">‹</button><button class="ghost" id="xFwd" title="Main move (→)">›</button><span class="sp"></span><button class="ghost" id="xFlip">Flip</button><button class="ghost" id="xBestT">Show best move</button><button class="ghost" id="xPlay">Play from here</button></div>
       </div>
       <div class="panel">
-        <h2 id="xName">Queen's Gambit</h2><div class="sub" id="xEco"></div>
+        <select id="xJump" style="float:right;max-width:46%" aria-label="Jump to a line"><option value="">Jump to a line…</option></select><h2 id="xName">Queen's Gambit</h2><div class="sub" id="xEco"></div>
         <div class="crumbs" id="xCrumbs"></div>
         <div class="evline"><span class="evnum" id="xEv">–</span><span class="sub" id="xEvTxt"></span></div>
         <div class="evline"><span class="sub" id="xGames"></span><div class="wdb" id="xWdb" style="flex:1"></div></div>
@@ -231,7 +278,7 @@ select{background:#132018;border:1px solid var(--line);border-radius:10px;paddin
     <div id="gView" hidden>
       <div class="split">
         <div><div class="bwrap"><div class="evbar" id="vEvbar"><i></i></div><div class="boardbox"><div class="board" id="vBoard"></div><svg class="arrows" id="vArrows" viewBox="0 0 8 8"></svg></div></div>
-          <div class="navrow"><button class="ghost" id="vStart">⏮</button><button class="ghost" id="vBack">‹</button><button class="ghost" id="vFwd">›</button><button class="ghost" id="vEnd">⏭</button><span class="sp"></span><button class="ghost" id="vFlip">Flip</button><button class="ghost" id="vGuess">Guess the moves</button></div>
+          <div class="navrow"><button class="ghost" id="vStart">⏮</button><button class="ghost" id="vBack">‹</button><button class="ghost" id="vFwd">›</button><button class="ghost" id="vEnd">⏭</button><span class="sp"></span><button class="ghost" id="vFlip">Flip</button><button class="ghost" id="vExplore">Explore here</button><button class="ghost" id="vGuess">Guess the moves</button></div>
         </div>
         <div class="panel">
           <button class="ghost" id="vList" style="float:right">All games</button>
@@ -300,7 +347,7 @@ const SHAPES={
 };
 // ---------- storage ----------
 let S={};try{S=JSON.parse(localStorage.getItem('qg1')||'{}')||{}}catch(e){}
-S.side??='w';S.cards??={};S.drillFrom??=null;S.flipX??=null;S.streak??={day:'',n:0};S.rec??={w:0,d:0,l:0};S.read??={};S.guessed??=[0,0];S.xPath??=null;S.game??=null;
+S.side??='w';S.sound??=true;S.coords??=true;S.cards??={};S.drillFrom??=null;S.flipX??=null;S.streak??={day:'',n:0};S.rec??={w:0,d:0,l:0};S.read??={};S.guessed??=[0,0];S.xPath??=null;S.game??=null;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function practised(){const t=today();if(S.streak.day===t)return;const y=new Date(Date.now()-864e5);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.streak={day:t,n:S.streak.day===yd?S.streak.n+1:1};save()}
 function streakNow(){const y=new Date(Date.now()-864e5);const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();return S.streak.day===today()||S.streak.day===yd?S.streak.n:0}
@@ -334,12 +381,26 @@ function Board(id,arrId,opts){
       b.setAttribute('aria-label',name(i)+(c?' '+({p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'})[c.toLowerCase()]:''));
     });
   }
+  let drag=null,noClick=0;
+  el.addEventListener('pointerdown',e=>{if(!enabled||!pos||e.button>0)return;const b=e.target.closest('.sq');if(!b)return;const i=idx(sqs.indexOf(b));
+    if(!pos.mine(pos.b[i]))return;drag={i,x:e.clientX,y:e.clientY,g:null}});
+  window.addEventListener('pointermove',e=>{if(!drag)return;
+    if(!drag.g){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+      selSq=drag.i;draw();const v=sqs.findIndex((_,v)=>idx(v)===drag.i),b=sqs[v],r=b.getBoundingClientRect(),pc=b.querySelector('.pc');if(!pc){drag=null;return}
+      const g=pc.cloneNode(true);g.classList.add('ghostpc');g.style.width=r.width*.95+'px';g.style.height=r.height*.95+'px';document.body.appendChild(g);b.classList.add('lift');drag.g=g;drag.w=r.width*.95}
+    drag.g.style.transform=`translate(${e.clientX-drag.w/2}px,${e.clientY-drag.w/2}px) scale(1.12)`});
+  window.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(!d.g)return;d.g.remove();noClick=Date.now();
+    const t=document.elementFromPoint(e.clientX,e.clientY),b=t&&t.closest('.sq');const v=b?sqs.indexOf(b):-1;
+    if(v<0){selSq=null;draw();return}selSq=d.i;tryMove(idx(v),true)});
+  window.addEventListener('pointercancel',()=>{if(drag&&drag.g)drag.g.remove();drag=null;selSq=null;draw()});
+  function tryMove(i,fromDrag){
+    const ms=pos.legal().filter(m=>m[0]===selSq&&m[1]===i);
+    if(ms.length){selSq=null;draw();if(ms.length>1)return promo(ms);opts.onMove&&opts.onMove(uci(ms[0]));return true}
+    if(fromDrag){selSq=null;draw()}return false}
   function click(i){
+    if(Date.now()-noClick<300)return;
     if(!enabled||!pos)return;
-    if(selSq!=null){const ms=pos.legal().filter(m=>m[0]===selSq&&m[1]===i);
-      if(ms.length){selSq=null;draw();
-        if(ms.length>1)return promo(ms);
-        opts.onMove&&opts.onMove(uci(ms[0]));return}}
+    if(selSq!=null&&tryMove(i))return;
     selSq=pos.mine(pos.b[i])?i:null;draw();
   }
   function promo(ms){ // choose the piece for a pawn reaching the last rank
@@ -358,13 +419,13 @@ function Board(id,arrId,opts){
 }
 
 // ---------- screens ----------
-const SCREENS=['home','explore','drill','games','plans','play'];
+const SCREENS=['home','explore','drill','games','plans','play','settings'];
 let depth=0; // history steps pushed since home
 function push(st){history.pushState(st,'');depth++}
-function show(s,fromBack){if(!fromBack&&s!=='home'&&s!==cur)push({s});SCREENS.forEach(x=>$('#'+x).hidden=x!==s);$('#homeBtn').hidden=s==='home';window.scrollTo(0,0);cur=s;if(s==='home')renderHome()}
+function show(s,fromBack){if(!fromBack&&s!=='home'&&s!==cur)push({s});SCREENS.forEach(x=>$('#'+x).hidden=x!==s);document.body.classList.toggle('home',s==='home');$('#title').textContent=({explore:'Explore',drill:'Drill',games:'Master games',plans:'Plans & traps',play:'Play Stockfish',settings:'Settings'})[s]||'';$('#homeBtn').hidden=s==='home';window.scrollTo(0,0);cur=s;if(s==='home')renderHome()}
 let cur='home';
 $('#homeBtn').onclick=()=>{if(depth)history.go(-depth);else show('home',true)};
-function setSide(s){S.side=s;save();document.querySelectorAll('#sideSeg button').forEach(b=>b.classList.toggle('on',b.dataset.side===s));
+function setSide(s){S.side=s;save();document.querySelectorAll('#sideSeg button,#setSide button').forEach(b=>b.classList.toggle('on',b.dataset.side===s));
   if(cur==='home')renderHome();if(cur==='drill')newLine();if(cur==='explore'){xb.flip(s==='b');xRender()}if(cur==='play'&&!GM.over&&GM.me!==s)gStart()}
 document.querySelectorAll('#sideSeg button').forEach(b=>b.onclick=()=>setSide(b.dataset.side));
 
@@ -376,7 +437,7 @@ function xGo(path){
   let p=new Pos(),keys=[p.key()];for(const u of path){p=p.playUci(u);keys.push(p.key())}
   X.path=path.slice();X.keys=keys;X.pos=p;S.xPath=X.path;save();xRender();
 }
-function xPlay(u){xGo(X.path.concat(u))}
+function xPlay(u){sndFor(X.pos,u);xGo(X.path.concat(u))}
 function xRender(){
   const k=xKey(),n=T[k],p=X.pos;
   xb.set(p,{lm:X.path[X.path.length-1],arrows:X.best&&n&&n.ev?[[n.ev.best,'g']]:[]});
@@ -402,6 +463,9 @@ function xRender(){
   $('#xTop').innerHTML=tg.slice(0,8).map(g=>gameRow({id:g.id,w:g.w,b:g.b,we:g.we,be:g.be,date:String(g.y||''),r:g.r==='white'?'1-0':g.r==='black'?'0-1':'½-½'})).join('')||'<span class="sub">None stored here.</span>';
   wireRows($('#xTop'),X.path.length);
 }
+function xJumpFill(){const seen=new Set(),opts=[];for(const k of Object.keys(T).sort((a,b)=>T[b].n-T[a].n)){const n=T[k];if(!n.name||n.ply<3||seen.has(n.name)||n.n<300)continue;seen.add(n.name);opts.push([n.name,k])}
+  opts.sort((a,b)=>a[0].localeCompare(b[0]));$('#xJump').innerHTML='<option value="">Jump to a line…</option>'+opts.map(([nm,k])=>`<option value="${esc(k)}">${esc(nm)}</option>`).join('')}
+$('#xJump').onchange=()=>{const k=$('#xJump').value;if(!k)return;const p=pathTo(k);$('#xJump').value='';if(p)xGo(p)};
 $('#xStart').onclick=()=>xGo([]);$('#xBack').onclick=()=>X.path.length&&xGo(X.path.slice(0,-1));
 $('#xFwd').onclick=()=>{const n=T[xKey()];if(n&&n.moves.length)xPlay(n.moves[0].u)};
 $('#xFlip').onclick=()=>{xb.flip(!xb.flipped);xRender()};
@@ -482,7 +546,7 @@ function pickOpp(k){
   const ms=oppMoves(k),ws=ms.map(m=>m.n*(0.35+need(m.to,8)));let r=Math.random()*ws.reduce((a,b)=>a+b,0);
   for(let i=0;i<ms.length;i++){r-=ws[i];if(r<=0)return ms[i]}return ms[0];
 }
-function advance(u){D.pos=D.pos.playUci(u);D.path.push(u);D.key=D.pos.key();dStep()}
+function advance(u){sndFor(D.pos,u);D.pos=D.pos.playUci(u);D.path.push(u);D.key=D.pos.key();dStep()}
 function grade(k,right){
   practised();
   const c=S.cards[k]||{b:0,due:0,n:0,ok:0};c.n++;
@@ -493,13 +557,13 @@ function dMove(u){
   const k=D.key,n=T[k],good=goodMoves(k),hit=good.find(m=>m.u===u),tot=n.w+n.d+n.b;
   const mv=n.moves.find(m=>m.u===u);const san=mv?mv.s:D.pos.san(D.pos.uciMove(u));
   if(hit){
-    if(D.tries===0){grade(k,true);D.sess[0]++}D.sess[1]+=D.tries===0?1:0;
+    snd('ok');if(D.tries===0){grade(k,true);D.sess[0]++}D.sess[1]+=D.tries===0?1:0;
     const ev=evOf(hit.to);
     const also=good.filter(m=>m!==hit).map(m=>m.s);
     fb('ok',`<b>✓ ${esc(san)}</b> — played in ${pct(hit.n,tot)}% of master games${ev?', Stockfish '+evStr(ev):''}.${also.length?' Also good: '+esc(also.join(', '))+'.':''}`);
     D.fbKeep=true;db.set(D.pos,{lm:D.path[D.path.length-1],arrows:[[u,'g']]});setTimeout(()=>advance(u),350);
   }else{
-    if(D.tries===0){grade(k,false);D.sess[1]++}D.tries++;D.missed=true;
+    snd('bad');if(D.tries===0){grade(k,false);D.sess[1]++}D.tries++;D.missed=true;
     const best=good[0];const why=mv?`${esc(san)} is played in only ${pct(mv.n,tot)}% of master games${evOf(mv.to)?' (Stockfish '+evStr(evOf(mv.to))+')':''}.`:`${esc(san)} isn't in the masters book here.`;
     fb('bad',`<b>✗ Not the move.</b> ${why} Masters play <b>${esc(good.map(m=>m.s).join(' or '))}</b>${best&&evOf(best.to)?' (Stockfish '+evStr(evOf(best.to))+')':''}. Try it on the board.`);
     db.set(D.pos,{lm:D.path[D.path.length-1],arrows:good.map(m=>[m.u,'g'])});
@@ -535,13 +599,14 @@ function gListRender(){
   const q=$('#gSearch').value.toLowerCase().trim(),line=$('#gLine').value;
   const rows=GAMES.filter(g=>(!line||(g.name||'Other').split(':')[0]===line)&&(!q||[g.w,g.b,g.event,g.date,g.name].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  $('#gRows').innerHTML=rows.map(gameRow).join('')||'<span class="sub">No games match.</span>';wireRows($('#gRows'));
+  const last=!q&&!line&&GAMES.find(g=>g.id===S.lastGame);
+  $('#gRows').innerHTML=(last?'<div class="sub" style="margin:2px 0">Last opened</div>'+gameRow(last)+'<div class="sub" style="margin:8px 0 2px">All games</div>':'')+(rows.map(gameRow).join('')||'<span class="sub">No games match.</span>');wireRows($('#gRows'));
 }
 $('#gSearch').oninput=gListRender;$('#gLine').onchange=gListRender;
 function openGame(g,ply){
   push({g:g.id});
   $('#gList').hidden=true;$('#gView').hidden=false;
-  V.g=g;V.pos=[new Pos()];V.sans=[];V.moves=g.m.split(' ');for(const u of V.moves){const p=V.pos[V.pos.length-1],m=p.uciMove(u);V.sans.push(p.san(m));V.pos.push(p.push(m))}
+  V.g=g;S.lastGame=g.id;save();V.pos=[new Pos()];V.sans=[];V.moves=g.m.split(' ');for(const u of V.moves){const p=V.pos[V.pos.length-1],m=p.uciMove(u);V.sans.push(p.san(m));V.pos.push(p.push(m))}
   V.guess=false;$('#vGuess').classList.remove('on');$('#vFb').hidden=true;vb.flip(S.side==='b');
   $('#vTitle').textContent=`${g.w} – ${g.b}`;$('#vSub').textContent=[g.event,(g.date||'').replace(/\.\?\?/g,''),g.name,g.r].filter(Boolean).join(' · ');
   $('#vLink').innerHTML=`<a href="https://lichess.org/${esc(g.id)}" target="_blank" rel="noopener">Open on Lichess</a> for the full analysis board.`;
@@ -549,6 +614,7 @@ function openGame(g,ply){
 }
 function vEv(i){const e=V.g.ev&&i>0?V.g.ev[i-1]:null;return e==null?null:typeof e==='string'?{mate:+e.slice(1)}:{cp:e}}
 function vAt(i){
+  if(i===V.i+1&&V.i<V.moves.length)sndFor(V.pos[V.i],V.moves[V.i]);
   V.i=Math.max(0,Math.min(V.moves.length,i));
   const ev=vEv(V.i)||(V.i===0?null:null);
   vb.set(V.pos[V.i],{lm:V.i?V.moves[V.i-1]:null});vb.enable(V.guess);
@@ -585,6 +651,7 @@ function vAutoOpp(){ // in guess mode the other side's moves play themselves
 $('#vGuess').onclick=()=>{V.guess=!V.guess;$('#vGuess').classList.toggle('on',V.guess);V.score=[0,0];const e=$('#vFb');e.hidden=!V.guess;e.className='fb info';
   e.textContent=V.guess?`Guess ${S.side==='w'?'White':'Black'}'s moves from here; the other side plays itself.`:'';vAt(V.i);vAutoOpp()};
 $('#vStart').onclick=()=>vAt(0);$('#vBack').onclick=()=>vAt(V.i-1);$('#vFwd').onclick=()=>vAt(V.i+1);$('#vEnd').onclick=()=>vAt(V.moves.length);
+$('#vExplore').onclick=()=>{show('explore');xb.flip(S.side==='b');xGo(V.moves.slice(0,V.i))};
 $('#vFlip').onclick=()=>{vb.flip(!vb.flipped);vAt(V.i)};
 function closeGame(){$('#gView').hidden=true;$('#gList').hidden=false;gListRender()}
 $('#vList').onclick=()=>history.back();
@@ -614,7 +681,7 @@ function pOpen(l){
   $('#pChips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>pOpen(+b.dataset.i));
   $('#pTitle').textContent=L.t;$('#pText').innerHTML=L.p.map(x=>`<p>${esc(x)}</p>`).join('');pb.flip(S.side==='b');pAt(P.moves.length);
 }
-function pAt(i){P.i=Math.max(0,Math.min(P.moves.length,i));const k=P.pos[P.i].key(),n=T[k];
+function pAt(i){if(i===P.i+1&&P.i<P.moves.length)sndFor(P.pos[P.i],P.moves[P.i]);P.i=Math.max(0,Math.min(P.moves.length,i));const k=P.pos[P.i].key(),n=T[k];
   pb.set(P.pos[P.i],{lm:P.i?P.moves[P.i-1]:null});setBar($('#pEvbar'),evCp(n&&n.ev),pb.flipped);
   $('#pMoves').innerHTML=P.sans.map((s,j)=>(j%2===0?`<span class="n">${j/2+1}.</span>`:'')+`<button data-i="${j+1}" class="${j+1===P.i?'cur':''}">${esc(s)}</button>`).join('');
   $('#pMoves').querySelectorAll('button').forEach(b=>b.onclick=()=>pAt(+b.dataset.i));
@@ -659,7 +726,7 @@ $('#gLevel').onchange=()=>{S.level=+$('#gLevel').value;save()};
 function gStart(path,startPly){
   const from=$('#gFrom').value;
   if(!path)path=from==='qg'?['d2d4','d7d5','c2c4']:from==='here'?(GM.herePath||[]):[];
-  GM={path:path.slice(),pos:[new Pos()],sans:[],me:S.side,over:null,herePath:GM.herePath,think:false,review:null,gen:(GM.gen||0)+1,startPly:startPly??path.length};
+  GM={view:null,path:path.slice(),pos:[new Pos()],sans:[],me:S.side,over:null,herePath:GM.herePath,think:false,review:null,gen:(GM.gen||0)+1,startPly:startPly??path.length};
   for(const u of GM.path){const p=GM.pos[GM.pos.length-1],m=p.uciMove(u);GM.sans.push(p.san(m));GM.pos.push(p.push(m))}
   $('#gLevel').value=S.level;gb.flip(S.side==='b');$('#gReview').hidden=true;
   $('#gSub').textContent=`You: ${S.side==='w'?'White':'Black'} · Stockfish: ${LEVELS[S.level].t}`;
@@ -669,7 +736,8 @@ function gStart(path,startPly){
 const gCur=()=>GM.pos[GM.pos.length-1];
 function gDraw(arrows){
   const p=gCur();gb.set(p,{lm:GM.path[GM.path.length-1],arrows:arrows||[]});gb.enable(!GM.over&&!GM.think&&p.turn===GM.me);
-  $('#gMoves').innerHTML=GM.sans.map((s,j)=>(j%2===0?`<span class="n">${j/2+1}.</span>`:'')+`<button disabled class="${j===GM.sans.length-1?'cur':''}">${esc(s)}</button>`).join('');
+  $('#gMoves').innerHTML=GM.sans.map((s,j)=>(j%2===0?`<span class="n">${j/2+1}.</span>`:'')+`<button data-i="${j+1}" ${GM.over?'':'disabled'} class="${j===(GM.view??GM.sans.length)-1?'cur':''}">${esc(s)}</button>`).join('');
+  if(GM.over)$('#gMoves').querySelectorAll('button').forEach(b=>b.onclick=()=>gView(+b.dataset.i));
   const c=$('#gMoves .cur');if(c)c.scrollIntoView({block:'nearest'});
   $('#gEvbar').style.visibility=S.showEval||GM.over?'visible':'hidden';$('#gEvalT').classList.toggle('on',S.showEval);
   if(S.showEval&&!GM.over)gEval();
@@ -686,7 +754,7 @@ function gEnd(){
   if(!pcs.length||(pcs.length===1&&'nb'.includes(pcs[0])))return'½-½ insufficient material';
   return null;
 }
-function gPush(u){const p=gCur(),m=p.uciMove(u);GM.sans.push(p.san(m));GM.pos.push(p.push(m));GM.path.push(u);gSave()}
+function gPush(u){const p=gCur(),m=p.uciMove(u);sndFor(p,u);GM.sans.push(p.san(m));GM.pos.push(p.push(m));GM.path.push(u);gSave()}
 function gSave(){S.game=GM.over?null:{path:GM.path,me:GM.me,level:S.level,startPly:GM.startPly};save()}
 const gActive=()=>!GM.over&&GM.path&&GM.path.length>GM.startPly;
 function bookNote(prevKey,u){
@@ -715,10 +783,15 @@ async function gMaybeEngine(){
   const msg=$('#gFb').innerHTML;fbG('info',msg+` Stockfish replied <b>${esc(san)}</b>.`+(T[before]?bookNote(before,u):''));
   gAfter();
 }
+function gView(i){ // look at any position of a finished game
+  GM.view=Math.max(0,Math.min(GM.sans.length,i));const ev=GM.ev&&GM.ev[GM.view];
+  gb.set(GM.pos[GM.view],{lm:GM.view?GM.path[GM.view-1]:null,arrows:ev&&ev.best&&GM.view<GM.sans.length?[[ev.best,'g']]:[]});if(ev)setBar($('#gEvbar'),evCp(ev),gb.flipped);
+  $('#gMoves').querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===GM.view));
+}
 function gFinish(res){
   GM.over=res;gb.enable(false);const [score,...why]=res.split(' ');
   const won=(score==='1-0'&&GM.me==='w')||(score==='0-1'&&GM.me==='b');
-  S.rec[won?'w':score==='½-½'?'d':'l']++;S.game=null;practised();save();
+  snd('end');S.rec[won?'w':score==='½-½'?'d':'l']++;S.game=null;practised();save();
   fbG(won?'ok':score.startsWith('½')?'info':'bad',`<b>${score==='½-½'?'Draw':won?'You won':'Stockfish won'}</b> (${esc(why.join(' '))}). Reviewing your moves…`);
   gDraw();gReview();
 }
@@ -752,14 +825,17 @@ $('#gUndo').onclick=()=>{ // back to your previous turn
 $('#gEvalT').onclick=()=>{S.showEval=!S.showEval;save();if(!S.showEval){evalGen++;$('#gTitle').textContent='Play Stockfish'}gDraw()};
 $('#tPlay').onclick=()=>{show('play');ENG.start();if(S.game&&!GM.path)return gResume();if(!GM.path)gStart()};
 function gResume(){const g=S.game;if(g.me!==S.side)setSide(g.me);S.level=g.level;try{gStart(g.path,g.startPly);fbG('info','Game resumed. '+(gCur().turn===GM.me?'Your move.':''))}catch(e){S.game=null;save();gStart()}}
-$('#hResumeBtn').onclick=()=>{show('play');ENG.start();if(GM.path&&!GM.over)return;gResume()};
 $('#xPlay').onclick=()=>{GM.herePath=X.path.slice();$('#gFromHere').hidden=false;$('#gFrom').value='here';show('play');ENG.start();gStart(X.path.slice())};
 
 // keyboard: arrows step through Explore, games and lessons
-document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;
+document.addEventListener('keydown',e=>{if(e.target.closest?.('input,select,textarea'))return;
   const k=e.key;if(k!=='ArrowLeft'&&k!=='ArrowRight')return;
+  if(cur==='play'&&GM.over){e.preventDefault();gView((GM.view??GM.sans.length)+(k==='ArrowLeft'?-1:1));return}
   const a={explore:['#xBack','#xFwd'],games:['#vBack','#vFwd'],plans:['#pBack','#pFwd']}[cur];if(!a||(cur==='games'&&$('#gView').hidden))return;
   e.preventDefault();$(k==='ArrowLeft'?a[0]:a[1]).click()});
+document.addEventListener('keydown',e=>{if(e.target.closest?.('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Escape'&&cur!=='home'){e.preventDefault();$('#homeBtn').click();return}
+  if(cur==='drill'){if(e.key==='Enter'||e.key==='n'){e.preventDefault();$('#dNext').click()}else if(e.key==='h')$('#dHint').click()}});
 
 // ---------- home ----------
 function gambitKey(){let p=new Pos();for(const u of['d2d4','d7d5','c2c4'])p=p.playUci(u);return p.key()}
@@ -768,36 +844,65 @@ function renderHome(){
   const side=S.side==='w'?'White':'Black',other=S.side==='w'?'Black':'White';
   const save_=D;D={startKey:gambitKey()};const tg=drillTargets();D=save_;
   const now=Date.now(),learned=tg.filter(k=>card(k)&&card(k).b>=2).length,due=tg.filter(k=>card(k)&&card(k).due<=now).length,seen=tg.filter(k=>card(k)).length;
-  const pctR=tg.length?100*learned/tg.length:0,pctL=Math.round(pctR);
-  $('#hRing').setAttribute('stroke-dasharray',Math.max(pctR,learned?2:0)+' 100');$('#hPct').textContent=(learned&&pctR<1?'<1':pctL)+'%';
-  $('#hTitle').textContent=`Your Queen's Gambit as ${side}`;
-  $('#hSub').textContent=!seen?`${tg.length} positions to learn from ${fmtN((n=>n.w+n.d+n.b)(T[gambitKey()]))} master games. Start with a drill: play your moves, and the trainer answers like a master.`
-    :due?`${due} position${due>1?'s':''} due for review, ${learned} of ${tg.length} learned. A few minutes a day keeps them fresh.`
-    :`${learned} of ${tg.length} positions learned and nothing due. Learn new lines, or play Stockfish to test them.`;
-  $('#hGo').textContent=!seen?'Start your first drill':due?`Review ${due} due`:'Learn new positions';
-  $('#hSwap').textContent=`Learn it as ${other}`;
-  $('#sStreak').textContent=streakNow();$('#sDue').textContent=due;$('#sLearned').textContent=learned;$('#sRecord').textContent=`${S.rec.w}–${S.rec.d}–${S.rec.l}`;
-  $('#drillStat').textContent=`${learned}/${tg.length} learned as ${side}${due?' · '+due+' due':''}`;
-  $('#drillBar').style.width=pctL+'%';
+  const st=streakNow();
+  $('#hStats').innerHTML=[`★ ${learned}/${tg.length} learned`,st?`🔥 ${st} day${st>1?'s':''}`:'',due?`${due} due`:''].filter(Boolean).join('<span class="sep">·</span>');
+  $('#hGoTxt').textContent=!seen?'Start':due?'Review':'Drill';
+  $('#hGoBadge').hidden=!due;$('#hGoBadge').textContent=due;
+  $('#hSideTxt').textContent=`Learning as ${side}`;$('#hSideSub').textContent=`${learned} of ${tg.length} positions · tap to learn ${other} instead`;
+  $('#drillBar').style.width=(tg.length?100*learned/tg.length:0)+'%';
+  $('#drillStat').textContent=S.drillFrom&&T[S.drillFrom]&&T[S.drillFrom].name?T[S.drillFrom].name.split(':')[0]:'Pick a line';
   let nm='';if(S.xPath){let q=new Pos();try{for(const u of S.xPath){q=q.playUci(u);const t=T[q.key()];if(t&&t.name)nm=t.name}}catch(e){}}
-  $('#exploreStat').textContent=nm?'Last: '+nm:`${Object.keys(T).length.toLocaleString()} positions`;
-  const games=S.rec.w+S.rec.d+S.rec.l;$('#playStat').textContent=games?`Record ${S.rec.w}–${S.rec.d}–${S.rec.l} · ${LEVELS[S.level].t}`:'Strength: '+LEVELS[S.level].t;
-  $('#gamesStat').textContent=`${GAMES.length} games`+(S.guessed[1]?` · ${Math.round(100*S.guessed[0]/S.guessed[1])}% of moves guessed`:'');
-  const read=Object.keys(S.read).length;$('#plansStat').textContent=`${read} of ${LESSONS.length} read`;
+  $('#exploreStat').textContent=nm?nm.split(':').pop().trim():`${Object.keys(T).length.toLocaleString()} positions`;
+  const games=S.rec.w+S.rec.d+S.rec.l;$('#playStat').textContent=games?`${S.rec.w}W ${S.rec.d}D ${S.rec.l}L · ${LEVELS[S.level].t.replace(/ \(.*/,'')}`:LEVELS[S.level].t.replace(/ \(.*/,'');
+  $('#gamesStat').textContent=S.guessed[1]?`${Math.round(100*S.guessed[0]/S.guessed[1])}% guessed`:`${GAMES.length} games`;
+  const read=Object.keys(S.read).length;$('#plansStat').textContent=`${read}/${LESSONS.length} read`;
   const g=S.game;$('#hResume').hidden=!(g&&g.path.length>g.startPly);
-  if(g)$('#hResumeTxt').textContent=`You're ${g.me==='w'?'White':'Black'} against Stockfish (${LEVELS[g.level].t}), move ${Math.ceil(g.path.length/2)}: …${lineText(g.path).split(' ').slice(-3).join(' ')}`;
+  if(g)$('#hResumeTxt').textContent=`${g.me==='w'?'White':'Black'} vs Stockfish ${LEVELS[g.level].t.replace(/ \(.*/,'')} · …${lineText(g.path).split(' ').slice(-3).join(' ')}`;
+  $('#hSound').innerHTML=S.sound?ICON_SOUND:ICON_MUTE;
 }
+const ICON_SOUND=$('#hSound').innerHTML,ICON_MUTE=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>`;
 $('#hGo').onclick=()=>{S.drillFrom=null;save();$('#tDrill').click()};
 $('#hSwap').onclick=()=>setSide(S.side==='w'?'b':'w');
+$('#hResume').onclick=()=>{show('play');ENG.start();if(GM.path&&!GM.over)return;gResume()};
+$('#hSound').onclick=()=>{S.sound=!S.sound;save();renderHome();if(S.sound)snd('move')};
+$('#hSet').onclick=()=>{show('settings');renderSettings()};
+function renderSettings(){
+  $('#setSound').classList.toggle('on',S.sound);$('#setCoords').classList.toggle('on',S.coords);$('#setEval').classList.toggle('on',S.showEval);
+  document.querySelectorAll('#setSide button').forEach(b=>b.classList.toggle('on',b.dataset.side===S.side));
+  document.body.classList.toggle('nocoords',!S.coords);
+}
+$('#setSound').onclick=()=>{S.sound=!S.sound;save();renderSettings();if(S.sound)snd('move')};
+$('#setCoords').onclick=()=>{S.coords=!S.coords;save();renderSettings()};
+$('#setEval').onclick=()=>{S.showEval=!S.showEval;save();renderSettings()};
+document.querySelectorAll('#setSide button').forEach(b=>b.onclick=()=>{setSide(b.dataset.side);renderSettings()});
+$('#setExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='queens-gambit-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('#setImport').onclick=()=>$('#setFile').click();
+$('#setFile').onchange=async()=>{const f=$('#setFile').files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||typeof d!=='object'||!d.cards)throw 0;if(!confirm('Replace the progress on this device with the file?'))return;localStorage.setItem('qg1',JSON.stringify(d));location.reload()}catch(e){alert('That file is not a Queen\'s Gambit Trainer backup.')}};
+$('#setReset').onclick=()=>{if(confirm('Reset all progress on this device? This cannot be undone.')){localStorage.removeItem('qg1');location.reload()}};
+// sounds: short synthesised clicks, no audio files
+let AC=null;
+function snd(kind){
+  if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+    const t=AC.currentTime,tone=(f,d,v,type='triangle',at=0)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+at+d);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+d)};
+    ({move:()=>tone(420,.07,.25),capture:()=>{tone(300,.09,.35);tone(180,.12,.25,'square',.01)},check:()=>{tone(660,.1,.22);tone(880,.12,.2,'triangle',.08)},
+      ok:()=>{tone(660,.1,.18);tone(990,.16,.16,'sine',.08)},bad:()=>tone(150,.2,.3,'sawtooth'),end:()=>{tone(523,.15,.2);tone(659,.15,.2,'triangle',.12);tone(784,.25,.2,'triangle',.24)}})[kind]?.();
+  }catch(e){}
+  if(kind==='bad')navigator.vibrate?.(70);
+}
+function sndFor(p,u){const m=p.uciMove(u);if(!m)return;const q=p.push(m);snd(q.inCheck()?'check':(p.b[m[1]]||(p.b[m[0]]&&p.b[m[0]].toLowerCase()==='p'&&m[0]%8!==m[1]%8))?'capture':'move')}
+// install button (Android/desktop Chrome)
+let instEvt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;$('#hInstall').hidden=false});
+$('#hInstall').onclick=async()=>{if(!instEvt)return;instEvt.prompt();await instEvt.userChoice;instEvt=null;$('#hInstall').hidden=true};
 async function load(){
   try{
     const [t,g]=await Promise.all([fetch('data/tree.json').then(r=>r.json()),fetch('data/games.json').then(r=>r.json())]);
     T=t;GAMES=g;ROOT=new Pos().key();
+    xJumpFill();
     $('#gLine').innerHTML='<option value="">All lines</option>'+gLines().map(([l,c])=>`<option value="${esc(l)}">${esc(l)} (${c})</option>`).join('');
-    setSide(S.side);renderHome();
+    setSide(S.side);renderSettings();renderHome();
   }catch(e){$('#heroText').textContent='Could not load the opening data. Open the app through a web server (or the live site), not as a file.';console.error(e)}
 }
-setSide(S.side);load();
+document.body.classList.add("home");setSide(S.side);load();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 // updates: compare this page's build with the live one when the app opens or comes back to the front
 const BUILD=document.querySelector('meta[name=build]').content;
@@ -807,7 +912,7 @@ async function checkUpdate(){
     const m=t.match(/<meta name="build" content="([^"]+)"/);
     if(m&&m[1]!==BUILD){$('#updBox').hidden=false}}catch(e){}
 }
-$('#updBtn').onclick=async()=>{$('#updBtn').textContent='Updating…';
+$('#updBox').onclick=async()=>{$('#updBtn').textContent='Updating…';
   try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}
   location.reload()};
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,30*60e3);

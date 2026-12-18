@@ -13,6 +13,8 @@ A free, offline-capable web app for mastering the Queen's Gambit (1.d4 d5 2.c4),
 - **Play Stockfish.** A full game against Stockfish 19 (running in your browser), starting after 1.d4 d5 2.c4, from the initial position, or from any position in Explore (*Play from here*). Strength runs from beginner (skill level 0) through 1,350–3,000 Elo to full strength. While the game is in the masters book, Stockfish sometimes plays a popular master move so openings vary, and each move is labelled as book or not. *Take back*, *Resign* and an optional evaluation bar. When the game ends, every one of your moves is analysed and inaccuracies (0.5+ pawns lost), mistakes (1+) and blunders (3+) are listed with the better move.
 - **Plans and traps.** Short lessons on the ideas behind the moves, each with a line to step through: why 2.c4, the Declined, the minority attack in the Carlsbad structure, the isolated queen's pawn, the Slav bishop, the Accepted with ...c5, and three traps (the ...b5 trap in the Accepted, the Elephant Trap, the Lasker Trap in the Albin).
 
+The home screen shows what to do next (start, review the positions due, or drill), your streak and learned count, a game to continue, and your side (tap to switch). Settings: sound and vibration, coordinates, the evaluation bar, backing progress up to a file and loading it on another device, and reset. Pieces can be tapped or dragged; a pawn reaching the last rank asks which piece to promote to. Keyboard: ← → step through moves, Enter for the next drill line, H for a hint, Esc to go back.
+
 Progress is saved in the browser (`localStorage`, key `qg1`). After one online visit the app works offline (`sw.js`).
 
 ## Data
@@ -38,6 +40,7 @@ py -3 tools/build.py [max_positions=1200] [max_games=200]
 - `tools/chess.py`, `tools/build.py`: rules and data builder.
 - `data/tree.json`, `data/games.json`: the built data.
 - `engine/`: [Stockfish.js 19](https://github.com/nmrugg/stockfish.js) lite single-threaded build (GPL-3.0), unmodified release files v19.0.2.
+- `fonts/`: Archivo and Inter (SIL Open Font License, see the `OFL-*.txt` files), as in En Prise.
 - `tests.html`: perft checks for the rules, and checks that every tree move and every game replays legally. Serve the folder over http and open it.
 
 ## Licence
