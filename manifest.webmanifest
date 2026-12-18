@@ -2,6 +2,7 @@
  "name": "Queen's Gambit Trainer",
  "short_name": "QG Trainer",
  "start_url": "./",
+ "scope": "./",
  "display": "standalone",
  "background_color": "#16241a",
  "theme_color": "#16241a",
@@ -32,7 +33,7 @@
   }
  ],
  "description": "Master the Queen's Gambit: master games, Stockfish, drills and plans.",
- "id": "./",
+ "id": "/QueensGambit/",
  "shortcuts": [
   {
    "name": "Drill",
