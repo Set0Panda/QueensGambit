@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.19">
+<meta name="build" content="2026-12-18.20">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -272,8 +272,7 @@ details.note[open] summary{margin-bottom:4px}
   <!-- SETTINGS -->
   <section id="settings" hidden>
     <div class="panel" style="max-width:560px;margin:0 auto">
-      <h2>Settings</h2>
-      <div class="setrow"><div>Sound and vibration<small>Move sounds, and a buzz on a wrong drill move.</small></div><button class="sw" id="setSound" aria-label="Sound"></button></div>
+            <div class="setrow"><div>Sound and vibration<small>Move sounds, and a buzz on a wrong drill move.</small></div><button class="sw" id="setSound" aria-label="Sound"></button></div>
       <div class="setrow"><div>Board coordinates<small>Files and ranks on the edge of the board.</small></div><button class="sw" id="setCoords" aria-label="Coordinates"></button></div>
       <div class="setrow"><div>Evaluation bar when playing<small>Shows Stockfish's view during your games.</small></div><button class="sw" id="setEval" aria-label="Evaluation"></button></div>
       <div class="setrow"><div>Your side<small>The colour you learn, drill and play.</small></div><div class="seg" id="setSide" style="flex:none"><button data-side="w">White</button><button data-side="b">Black</button></div></div>
@@ -365,6 +364,7 @@ details.note[open] summary{margin-bottom:4px}
   <section id="mine" hidden>
     <div class="panel">
       <div class="mconn"><input class="search" id="mLi" placeholder="Lichess username" aria-label="Lichess username" autocomplete="off" autocapitalize="off" spellcheck="false"><input class="search" id="mCc" placeholder="Chess.com username" aria-label="Chess.com username" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="big" id="mFetch">Fetch games</button></div>
+      <div class="sub" id="mWhen" style="margin-top:6px"></div>
       <div class="sub" id="mStatus" aria-live="polite" style="margin-top:8px"></div>
       <div id="mSum"></div>
       <div class="glist" id="mRows"></div>
@@ -410,9 +410,9 @@ details.note[open] summary{margin-bottom:4px}
   </section>
 </div>
 
-<script src="config.js?b=2026-12-18.19"></script>
+<script src="config.js?b=2026-12-18.20"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.19"></script>
+<script src="js/es.js?b=2026-12-18.20"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -685,7 +685,7 @@ $('#dHint').onclick=()=>{if(D.done||!myTurn(D.key))return;const g=goodMoves(D.ke
 $('#dShow').onclick=()=>{if(D.done||!myTurn(D.key))return;const g=goodMoves(D.key);if(!g.length)return;
   if(!D.missed){grade(D.key,false);D.missed=true;D.sess[1]++}D.tries=Math.max(D.tries,1);
   fb('bad',tr('Masters play {0} here. Play it on the board.','<b>'+esc(g.map(m=>sL(m.s)).join(tr(' or ')))+'</b>'));db.set(D.pos,{lm:D.path[D.path.length-1],arrows:g.map(m=>[m.u,'g'])});dStats()};
-$('#dNext').onclick=()=>{if(Q&&Q.i<Q.items.length-1){Q.i++;qStart()}else if(Q){const n=Q.items.length;Q=null;newLine();fb('ok','<b>'+tr('Done: all {0} positions from your games.',n)+'</b> '+tr('They come back for review over the next days. Carry on with the whole gambit below.'))}else newLine()};
+$('#dNext').onclick=()=>{if(Q&&Q.i<Q.items.length-1){Q.i++;qStart()}else if(Q){const n=Q.items.length,back=Q.back;Q=null;if(back)setSide(back);newLine();fb('ok','<b>'+tr('Done: all {0} positions from your games.',n)+'</b> '+tr('They come back for review over the next days. Carry on with the whole gambit below.')+(back?' '+tr('Back to learning as {0}.',tr(back==='w'?'White':'Black')):''))}else newLine()};
 function qStart(){ // set up the next position from your games
   const it=Q.items[Q.i],p=pathTo(it.k);if(!p){if(Q.i<Q.items.length-1){Q.i++;return qStart()}Q=null;return newLine()}
   qBusy=true;newLine(gambitKey());qBusy=false;D.path=p;D.pos=new Pos();for(const u of p)D.pos=D.pos.playUci(u);D.key=D.pos.key();
@@ -695,9 +695,9 @@ function qStart(){ // set up the next position from your games
 function mineDrill(side){ // practise every position where you left the book with this colour
   const seen=new Set(),items=[];
   for(const g of S.mine.games)if(g.dev&&g.me===side&&T[g.dev.k]&&!seen.has(g.dev.k)){seen.add(g.dev.k);items.push({k:g.dev.k,u:g.dev.u,opp:g.me==='w'?g.b:g.w})}
-  if(!items.length)return;if(S.side!==side){S.side=side;save()}
+  if(!items.length)return;const back=S.side!==side?S.side:null;if(back){S.side=side;save()}
   document.querySelectorAll('#sideSeg button,#setSide button').forEach(b=>b.classList.toggle('on',b.dataset.side===side));
-  show('drill');D.sess=D.sess||[0,0];dChips();Q={items,i:0};qStart()}
+  show('drill');D.sess=D.sess||[0,0];dChips();Q={items,i:0,back};qStart()}
 $('#dRetry').onclick=()=>newLine(D.startKey,D.oppSeq.slice());
 function dTricky(){ // the positions you miss most, as White or Black
   const rows=Object.entries(S.cards).filter(([k,c])=>T[k]&&myTurn(k)&&c.n-c.ok>0).sort((a,b)=>(b[1].n-b[1].ok)-(a[1].n-a[1].ok)||a[1].b-b[1].b).slice(0,4);
@@ -1063,7 +1063,7 @@ async function mFetch(){
   mBusy=false;$('#mFetch').disabled=false;mRender();
 }
 function mRender(){
-  const G=S.mine.games;$('#mLi').value=S.mine.li||'';$('#mCc').value=S.mine.cc||'';
+  const G=S.mine.games;{const a=S.mine.at;$('#mWhen').textContent=a?tr('Last fetched {0}. Fetch again to add new games.',new Date(a).toLocaleString(LANG,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):'';$('#mFetch').textContent=tr(a?'Fetch new games':'Fetch games')}$('#mLi').value=S.mine.li||'';$('#mCc').value=S.mine.cc||'';
   if(!G.length){$('#mSum').innerHTML='';$('#mRows').innerHTML=S.mine.fetched?'<span class="sub">'+tr('No Queen\'s Gambit games in these games yet.')+'</span>':'';return}
   const rec=G.reduce((a,g)=>(a[g.res]++,a),{w:0,d:0,l:0});
   const by={};for(const g of G){const b=g.name.split(':')[0];const x=by[b]||(by[b]={n:0,w:0,d:0,l:0,dev:0});x.n++;x[g.res]++;if(g.dev)x.dev++}
@@ -1177,7 +1177,8 @@ function renderHome(){
   $('#hStats').innerHTML=[tr('★ {0}/{1} learned',learned,tg.length),st?tr(st>1?'🔥 {0} days':'🔥 {0} day',st):'',due?tr(due===1?'one|{0} due':'{0} due',due):''].filter(Boolean).join('<span class="sep">·</span>');
   $('#hGoTxt').textContent=tr(!seen?'go|Start':due?'go|Review':'go|Drill');
   $('#hGoBadge').hidden=!due;$('#hGoBadge').textContent=due;
-  $('#hSideTxt').textContent=tr('Learning as {0}',side);$('#hSideSub').textContent=tr('{0} of {1} positions · tap to learn {2} instead',learned,tg.length,other);
+  const oc=S.side==='w'?'b':'w',odue=Object.entries(S.cards).filter(([k,c])=>T[k]&&T[k].fen.split(' ')[1]===oc&&c.due<=now).length;
+  $('#hSideTxt').textContent=tr('Learning as {0}',side);$('#hSideSub').textContent=odue?tr('{0} of {1} positions · {2} due as {3}, tap to switch',learned,tg.length,odue,other):tr('{0} of {1} positions · tap to learn {2} instead',learned,tg.length,other);
   $('#drillBar').style.width=(tg.length?100*learned/tg.length:0)+'%';
   $('#drillStat').textContent=S.drillFrom&&T[S.drillFrom]&&T[S.drillFrom].name?ON(T[S.drillFrom].name.split(':')[0]):tr('Pick a line');
   let nm='';if(S.xPath){let q=new Pos();try{for(const u of S.xPath){q=q.playUci(u);const t=T[q.key()];if(t&&t.name)nm=t.name}}catch(e){}}
