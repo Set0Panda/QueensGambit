@@ -6,7 +6,7 @@
 <title>Queen's Gambit Trainer</title>
 <meta name="description" content="Master the Queen's Gambit: every main line from the Lichess masters database, Stockfish evaluations, spaced-repetition drills, famous master games and typical plans.">
 <meta name="theme-color" content="#16241a">
-<meta name="build" content="2026-12-18.32">
+<meta name="build" content="2026-12-18.33">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -203,7 +203,7 @@ body.home #home{flex:1;display:flex;flex-direction:column;justify-content:center
 .ts{display:none}
 details.note summary{cursor:pointer;color:var(--acc);font-weight:600;font-size:13px}
 details.note[open] summary{margin-bottom:4px}
-@media(max-width:560px){#play .panel .navrow label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#play .panel .navrow select{flex:1 1 0;min-width:0}#gSearch{min-width:0!important;flex:1 1 0!important}#gLine{max-width:44%}.tl{display:none}.ts{display:inline}.navrow{gap:5px}.navrow .ghost{padding:7px 9px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-2px;padding:0 2px 2px}.chips::-webkit-scrollbar{display:none}html[lang=es] .navrow .ghost{padding:7px 7px;font-size:14px}.chip{flex:none;white-space:nowrap}.navrow .big{padding:9px 14px;font-size:15px}.panel{padding:12px}}
+@media(max-width:560px){#play .panel .navrow label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#play .panel .navrow select{flex:1 1 0;min-width:0}#gSearch{min-width:0!important;flex:1 1 0!important}#gLine{max-width:44%}.tl{display:none}.ts{display:inline}.navrow{gap:5px}.navrow .ghost{padding:7px 9px}html[lang=es] .navrow .ghost{padding:7px 7px;font-size:14px}.chip{flex:none;white-space:nowrap}.navrow .big{padding:9px 14px;font-size:15px}.panel{padding:12px}}
 @media(max-width:859px) and (min-height:540px){
  body:not(.home) .app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:max(8px,env(safe-area-inset-bottom));overflow:hidden}
  body:not(.home) header.top{margin-bottom:8px;flex:none}
@@ -441,9 +441,9 @@ d.textContent=(/^es/i.test(navigator.language||'')?'La app no pudo arrancar en e
 window.addEventListener('error',function(e){if(!window.QG_OK&&e.message)window.QG_ERR(e.message)});
 window.addEventListener('load',function(){setTimeout(function(){if(!window.QG_OK)window.QG_ERR('startup did not finish')},4000)});
 </script>
-<script src="config.js?b=2026-12-18.32"></script>
+<script src="config.js?b=2026-12-18.33"></script>
 <script src="js/chess.js"></script>
-<script src="js/es.js?b=2026-12-18.32"></script>
+<script src="js/es.js?b=2026-12-18.33"></script>
 <script>
 'use strict';
 const {Pos,START,sq,name,uci}=Chess;
@@ -746,7 +746,7 @@ function mineDrill(side){ // practise every position where you left the book wit
 $('#dRetry').onclick=()=>newLine(D.startKey,D.oppSeq.slice());
 function dTricky(){ // the positions you miss most, as White or Black
   const rows=Object.entries(S.cards).filter(([k,c])=>T[k]&&myTurn(k)&&c.n-c.ok>0).sort((a,b)=>(b[1].n-b[1].ok)-(a[1].n-a[1].ok)||a[1].b-b[1].b).slice(0,4);
-  $('#dTricky').innerHTML=rows.length?'<div class="sub" style="margin:6px 0 4px">'+tr('Your trickiest positions')+'</div><div class="chips">'+rows.map(([k,c])=>{const p=pathTo(k);return `<button class="chip" data-k="${esc(k)}" title="${esc(p?sL(lineText(p)):'')}">${esc(p?sL(lineText(p).split(' ').slice(-2).join(' ')):'?')} · ${tr('missed {0}',c.n-c.ok)}</button>`}).join('')+'</div>':'';
+  $('#dTricky').innerHTML=rows.length?'<div class="sub" style="margin:6px 0 4px">'+tr('Your trickiest positions')+'</div><div class="chips">'+rows.map(([k,c])=>{const p=pathTo(k);return `<button class="chip" data-k="${esc(k)}" title="${esc(p?sL(lineText(p)):'')}">${esc(!p?'?':p.length?sL(lineText(p).split(' ').slice(-2).join(' ')):tr('Start position'))} · ${tr('missed {0}',c.n-c.ok)}</button>`}).join('')+'</div>':'';
   $('#dTricky').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const k=b.dataset.k,p=pathTo(k);if(!p)return;newLine(gambitKey());D.path=p;D.pos=new Pos();for(const u of p)D.pos=D.pos.playUci(u);D.key=D.pos.key();dStep()});
 }
 $('#tDrill').onclick=()=>{show('drill');D.sess=D.sess||[0,0];dChips();newLine()};
