@@ -24,29 +24,43 @@ MIN_GAMES = 25        # a move must have this many master games...
 MIN_SHARE = 0.03      # ...and this share of the position's games
 
 
+EVAL_OFF = False  # set once Lichess keeps refusing evaluations
+
 def get(url, kind):
+    global EVAL_OFF
     key = os.path.join(CACHE, kind + '_' + str(abs(hash(url)) % 10**12) + '.txt')
     # hash() is salted per run; use a stable name instead
     import hashlib
     key = os.path.join(CACHE, kind + '_' + hashlib.sha1(url.encode()).hexdigest()[:16] + '.txt')
     if os.path.exists(key):
         return open(key, encoding='utf-8').read()
-    for attempt in range(6):
+    waits = 0
+    if kind == 'eval' and EVAL_OFF and not os.path.exists(key):
+        return ''
+    for attempt in range(12):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
                 body = r.read().decode('utf-8')
             open(key, 'w', encoding='utf-8').write(body)
-            time.sleep(0.6)
+            time.sleep(1.5 if kind == 'eval' else 0.6)
             return body
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 open(key, 'w', encoding='utf-8').write('')
                 return ''
             if e.code == 429:
-                print('  rate limited, waiting 65 s', flush=True); time.sleep(65); continue
+                if kind == 'eval' and waits >= 2:  # still refused after 65 s and 130 s: skip the remaining evaluations
+                    EVAL_OFF = True
+                    print('  evaluations rate limited; the rest are left to the app', flush=True)
+                    return ''
+                w = min(600, 65 * 2 ** waits); waits += 1
+                print(f'  rate limited, waiting {w} s', flush=True); time.sleep(w); continue
             print('  http', e.code, url, flush=True); time.sleep(5)
         except Exception as e:
             print('  error', e, flush=True); time.sleep(5)
+    if kind == 'eval':  # an evaluation is optional: leave this position without one
+        print('  skipped (no evaluation)', url, flush=True)
+        return ''
     raise SystemExit('giving up on ' + url)
 
 

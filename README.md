@@ -20,7 +20,7 @@ Progress is saved in the browser (`localStorage`, key `qg1`). After one online v
 Everything comes from [Lichess](https://lichess.org), free and without an account:
 
 - **Opening tree:** the [Lichess masters database](https://lichess.org/analysis#explorer) (over-the-board games between players rated 2200+). A move is kept when it has at least 25 master games and 3% of the position's games, up to 24 plies (12 moves each).
-- **Stockfish:** the Lichess cloud evaluation of each position (deep shared analysis, often depth 50+). Positions nobody has analysed deeply show no evaluation.
+- **Stockfish:** the Lichess cloud evaluation of each position (deep shared analysis, often depth 50+). Lichess limits how many evaluations can be fetched, so the builder stops asking once it is refused repeatedly; any position without a stored evaluation is analysed in the app by the built-in Stockfish (depth 18).
 - **Games:** exported from Lichess with its Stockfish evaluation after every move.
 
 The masters database starts in the 1950s, so the classic pre-war Queen's Gambit games (Capablanca, Alekhine, Lasker) aren't in it.
